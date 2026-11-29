@@ -123,7 +123,8 @@ def main() -> None:
 
 def build_stress() -> None:
     """Stress & Auctions tab → site/data/stress/*.json. Order matters: calendar
-    reads auctions.json, regime reads indicators.json + calendar.json."""
+    reads auctions.json, regime reads indicators.json + calendar.json, absorption
+    reads indicators, leading, auctions, holdings and fiscal."""
     from stress_common import dump
 
     def _indicators():
@@ -146,6 +147,10 @@ def build_stress() -> None:
         import stress_fiscal
         dump("fiscal.json", stress_fiscal.build_fiscal())
 
+    def _absorption():
+        import stress_absorption
+        stress_absorption.build_absorption()
+
     def _calendar():
         import stress_calendar
         dump("calendar.json", stress_calendar.build_calendar())
@@ -156,7 +161,7 @@ def build_stress() -> None:
 
     for name, fn in (("indicators", _indicators), ("leading", _leading), ("auctions", _auctions),
                      ("holdings", _holdings), ("fiscal", _fiscal),
-                     ("calendar", _calendar), ("regime", _regime)):
+                     ("absorption", _absorption), ("calendar", _calendar), ("regime", _regime)):
         try:
             fn()
         except Exception as exc:

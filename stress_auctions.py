@@ -199,6 +199,55 @@ def _fred_curve(spec: dict, start: str) -> dict:
     return out
 
 
+TD_WS = "https://www.treasurydirect.gov/TA_WS/securities"
+TD_DAYS = 150
+
+
+def _treasurydirect_rows() -> list[dict]:
+    """Recent auction results and announcements from TreasuryDirect, reshaped to
+    the FiscalData auctions_query field names collect_us() already parses."""
+    def one(typ):
+        return http_get(f"{TD_WS}/auctioned", timeout=90,
+                        params={"format": "json", "type": typ, "days": TD_DAYS}).json()
+    raw = []
+    with ThreadPoolExecutor(5) as ex:
+        for lst in ex.map(one, ("Bill", "Note", "Bond", "TIPS", "FRN")):
+            raw += lst
+    try:
+        raw += http_get(f"{TD_WS}/upcoming", timeout=60, params={"format": "json"}).json()
+    except Exception as e:  # noqa: BLE001
+        logger.warning("treasurydirect upcoming: %s", e)
+    out, seen = [], set()
+    for x in raw:
+        d = (x.get("competitiveAuctionCloseDate") or "")[:10]
+        key = (x.get("cusip"), d)
+        if not d or not x.get("cusip") or key in seen:
+            continue
+        seen.add(key)
+        parts = [fnum(x.get(k)) for k in ("indirectBiddersCompetitiveParAwarded",
+                 "directBiddersCompetitiveParAwarded", "primaryDealersCompetitiveParAwarded")]
+        comp = sum(parts) if all(p is not None for p in parts) else None
+        yn = lambda v: "Yes" if v == "Yes" else "No"  # noqa: E731
+        out.append({
+            "auction_date": d, "security_type": x.get("securityType"),
+            "security_term": x.get("securityTerm"),
+            "original_security_term": x.get("originalSecurityTerm"),
+            "cusip": x.get("cusip"), "reopening": yn(x.get("reopening")),
+            "offering_amt": x.get("offeringAmount"),
+            "total_accepted": x.get("grandTotalParAwarded"),
+            "total_tendered": x.get("grandTotalParRecognized"),
+            "comp_accepted": comp, "bid_to_cover_ratio": x.get("bidToCoverRatio"),
+            "high_yield": x.get("highYield"), "high_investment_rate": x.get("investmentRate"),
+            "high_discnt_margin": x.get("highDiscountMargin"),
+            "indirect_bidder_accepted": parts[0], "direct_bidder_accepted": parts[1],
+            "primary_dealer_accepted": parts[2],
+            "inflation_index_security": yn("Yes" if x.get("type") == "TIPS" else x.get("inflationProtected")),
+            "floating_rate": yn("Yes" if x.get("type") == "FRN" else x.get("floatingRate")),
+            "cash_management_bill_cmb": yn(x.get("cashManagementBill")),
+        })
+    return out
+
+
 def collect_us(fx) -> dict:
     start = iso(TODAY - timedelta(days=int(365 * HIST_YEARS)))
     fields = ("auction_date,security_type,security_term,original_security_term,"
@@ -211,6 +260,25 @@ def collect_us(fx) -> dict:
                  params={"filter": f"auction_date:gte:{start}", "fields": fields,
                          "page[size]": 10000, "sort": "-auction_date"}, timeout=60)
     rows = r.json()["data"]
+    fd_last = max((x["auction_date"] for x in rows if fnum(x.get("bid_to_cover_ratio")) is not None),
+                  default=None)
+    td_note = ""
+    try:  # FiscalData can lag by weeks; TreasuryDirect publishes results same day
+        td = _treasurydirect_rows()
+        have = {(x["cusip"], x["auction_date"]): i for i, x in enumerate(rows)}
+        added = 0
+        for x in td:
+            i = have.get((x["cusip"], x["auction_date"]))
+            if i is None:
+                rows.append(x)
+                added += 1
+            elif fnum(rows[i].get("bid_to_cover_ratio")) is None and fnum(x.get("bid_to_cover_ratio")) is not None:
+                rows[i] = x
+                added += 1
+        td_note = f"; TreasuryDirect filled {added} newer results (FiscalData ends {fd_last})"
+    except Exception as e:  # noqa: BLE001
+        logger.warning("us treasurydirect: %s", e)
+        td_note = f"; TreasuryDirect top-up failed ({type(e).__name__}), FiscalData ends {fd_last}"
     curve = _fred_curve(US_CURVE, start)
     tips = _fred_curve(US_TIPS, start)
 
@@ -300,8 +368,8 @@ def collect_us(fx) -> dict:
         logger.warning("us upcoming: %s", e)
     last = max((r["date"] for r in recs), default=None)
     return {"records": recs, "upcoming": upcoming,
-            "source": source("US Treasury (FiscalData)", "ok", last,
-                             f"{len(recs)} auctions since {start}; tail proxy FRED DGS*/DFII* prior close")}
+            "source": source("US Treasury (FiscalData + TreasuryDirect)", "ok", last,
+                             f"{len(recs)} auctions since {start}; tail proxy FRED DGS*/DFII* prior close{td_note}")}
 
 
 # ============================================================ shared (non-US)

@@ -1,0 +1,47 @@
+{
+"fetched_at": "2026-11-29T17:44:39Z",
+"growth": {
+"US": {
+"real": 2.3,
+"cpi": 2.8,
+"nominal": 5.1,
+"year": 2027
+},
+"CA": {
+"real": 1.7,
+"cpi": 2.4,
+"nominal": 4.1,
+"year": 2027
+},
+"DE": {
+"real": 1.1,
+"cpi": 3.1,
+"nominal": 4.2,
+"year": 2027
+},
+"FR": {
+"real": 0.7,
+"cpi": 2.2,
+"nominal": 2.9,
+"year": 2027
+},
+"IT": {
+"real": 0.6,
+"cpi": 2.8,
+"nominal": 3.4,
+"year": 2027
+},
+"JP": {
+"real": 0.7,
+"cpi": 2.6,
+"nominal": 3.3,
+"year": 2027
+},
+"UK": {
+"real": 1.2,
+"cpi": 2.8,
+"nominal": 4.0,
+"year": 2027
+}
+}
+}

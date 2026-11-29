@@ -2132,6 +2132,42 @@
     .st-foot details { margin-top: 8px; } .st-foot summary { cursor: pointer; color: var(--text); font-weight: 600; }
     .st-foot dt { color: var(--text); font-weight: 600; margin-top: 6px; } .st-foot dd { margin-left: 0; }
     sup.st-m { color: var(--amber); font-size: 9px; margin-left: 2px; }
+    .st-q { display: flex; flex-direction: column; gap: 5px; border-top: 3px solid var(--border); }
+    .st-q-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .st-q-n { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--subtext); }
+    .st-q-question { font-size: 15px; font-weight: 700; color: var(--text); }
+    .st-q-big { font-size: 26px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; margin-top: 6px; color: var(--text); }
+    .st-q-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; }
+    .st-q-list li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid rgba(255,255,255,.05); }
+    .st-q-list li > span:first-child { color: var(--subtext); }
+    .st-q-list li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
+    .st-tone { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+    .st-q-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .st-chip { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+      border: 1px solid; line-height: 1.5; }
+    .st-q-more { align-self: flex-start; margin-top: 8px; background: none; border: 1px solid var(--border); color: var(--blue);
+      padding: 4px 12px; border-radius: 5px; cursor: pointer; font-size: 11px; }
+    .st-q-more.active { border-color: var(--blue); background: rgba(74,143,247,.08); }
+    .st-flags-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .st-flags-grid > * { min-width: 0; }
+    .st-flag { padding: 10px 12px; border-left: 3px solid var(--amber); background: rgba(255,255,255,.02);
+      border-radius: 0 6px 6px 0; cursor: pointer; }
+    .st-flag:hover { background: rgba(255,255,255,.04); }
+    .st-flag.sev-extreme { border-left-color: var(--red); }
+    .st-flag-head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+    .st-flag-name { font-weight: 700; color: var(--text); font-size: 12.5px; }
+    .st-flag-val { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12.5px; }
+    .st-flag-what { font-size: 12px; color: var(--text); margin-top: 5px; line-height: 1.45; }
+    .st-flag-why { font-size: 12px; color: var(--subtext); margin-top: 3px; line-height: 1.45; }
+    details.st-fold { border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; background: rgba(255,255,255,.012); }
+    details.st-fold > summary { cursor: pointer; padding: 12px 16px; font-weight: 700; color: var(--text); font-size: 13px;
+      list-style: none; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+    details.st-fold > summary::-webkit-details-marker { display: none; }
+    details.st-fold > summary::before { content: '\25B8'; color: var(--subtext); }
+    details.st-fold[open] > summary::before { content: '\25BE'; }
+    details.st-fold > .st-fold-body { padding: 2px 14px 16px; }
+    .st-chart-sm { position: relative; height: 260px; }
+    @media (max-width: 1000px) { .st-flags-grid { grid-template-columns: 1fr; } }
     @media (max-width: 700px) {
       .meta-nav button { padding: 12px 12px; font-size: 12px; }
       .st-banner .st-big { font-size: 21px; }
@@ -2529,17 +2565,56 @@
   </div>
 
   <div class="macro-nav">
-    <button class="macro-nav-btn active" onclick="liqNavGo('st-anchor-regime', this)">Regimes</button>
-    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-ind',    this)">Indicators</button>
-    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-auc',    this)">Auctions</button>
-    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-hold',   this)">Investor Base</button>
-    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-fiscal', this)">Fiscal</button>
-    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-cal',    this)">Calendar</button>
+    <button class="macro-nav-btn active" onclick="liqNavGo('st-anchor-abs', this)">Three Questions</button>
+    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-flags', this)">Flags</button>
+    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-print', this)">Quiet Print</button>
+    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-countries', this)">Countries</button>
+    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-lead', this)">Early Warning</button>
+    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-ref', this)">Reference Data</button>
   </div>
 
-  <!-- 1. Regime monitor -->
-  <div id="st-anchor-regime" class="macro-section">
-    <div class="macro-section-title">Regime Monitor</div>
+  <!-- 1. The three questions -->
+  <div id="st-anchor-abs" class="macro-section">
+    <div class="macro-section-title">Can the US debt be absorbed?</div>
+    <div class="st-grid3" id="st-q-cards"><div class="st-card"><span class="st-sub">Loading…</span></div></div>
+    <div class="st-card" id="st-q-detail" style="display:none;margin-top:14px;"></div>
+    <div class="st-note" id="st-abs-note"></div>
+  </div>
+
+  <!-- 2. Flags -->
+  <div id="st-anchor-flags" class="macro-section">
+    <div class="macro-section-title">Flags <span class="st-mut" style="text-transform:none;letter-spacing:0;font-weight:400" id="st-flags-summary"></span></div>
+    <div id="st-flags"></div>
+    <div class="st-note" id="st-flags-note"></div>
+  </div>
+
+  <!-- 3. Quiet print tracker -->
+  <div id="st-anchor-print" class="macro-section">
+    <div class="macro-section-title">Quiet Print Tracker</div>
+    <div class="st-card" id="st-tracker"></div>
+  </div>
+
+  <!-- 4. Countries -->
+  <div id="st-anchor-countries" class="macro-section">
+    <div class="macro-section-title">Countries: Debt Load and Yield Moves</div>
+    <div class="st-scroll"><table class="st-table" id="st-countries"></table></div>
+    <div class="st-note" id="st-countries-note"></div>
+  </div>
+
+  <!-- 5. Early warning -->
+  <div id="st-anchor-lead" class="macro-section">
+    <div class="macro-section-title">Early-Warning Panel <span class="st-mut" style="text-transform:none;letter-spacing:0;font-weight:400" id="st-lead-summary"></span></div>
+    <div class="st-scroll"><table class="st-table" id="st-lead-table"></table></div>
+    <div class="st-note" id="st-lead-note"></div>
+  </div>
+
+  <!-- 6. Reference data (collapsed) -->
+  <div id="st-anchor-ref" class="macro-section">
+    <div class="macro-section-title">Reference Data</div>
+    <div class="st-note" style="margin:0 0 8px">The full detail behind the summary above. Click a row to open it.</div>
+    <details class="st-fold" id="st-fold-regime">
+      <summary>Regime monitor <span class="st-mut" style="font-weight:400" id="st-fold-regime-sum"></span></summary>
+      <div class="st-fold-body">
     <div id="st-banner" class="st-card st-banner"><span class="st-sub">Loading…</span></div>
     <div class="st-scroll" style="margin-top:12px;"><table class="st-table" id="st-regime-table"></table></div>
     <div class="st-note">Click a regime row to see its member indicators and their contribution to the score.</div>
@@ -2554,16 +2629,11 @@
       <div class="st-card"><div class="st-h">What moved</div><div id="st-moved"></div></div>
       <div class="st-card"><div class="st-h">Upcoming stress events</div><div id="st-upcoming"></div></div>
     </div>
-    <div class="st-card" style="margin-top:14px;">
-      <div class="st-h">Early-warning panel <span class="st-mut" style="text-transform:none;letter-spacing:0;font-weight:400" id="st-lead-summary"></span></div>
-      <div class="st-scroll"><table class="st-table" id="st-lead-table"></table></div>
-      <div class="st-note" id="st-lead-note"></div>
-    </div>
-  </div>
-
-  <!-- 2. Indicator panel -->
-  <div id="st-anchor-ind" class="macro-section">
-    <div class="macro-section-title">Stress Indicators</div>
+      </div>
+    </details>
+    <details class="st-fold" id="st-fold-ind">
+      <summary>All stress indicators <span class="st-mut" style="font-weight:400" id="st-fold-ind-sum"></span></summary>
+      <div class="st-fold-body">
     <div class="st-filter" id="st-ind-filter">
       <button class="active" data-f="all">All</button>
       <button data-f="zone">In stress zone</button>
@@ -2573,11 +2643,11 @@
     <div id="st-ind-summary" class="st-sub" style="margin-bottom:8px;"></div>
     <div class="st-scroll"><table class="st-table" id="st-ind-table"></table></div>
     <div class="st-note">z = 3y z-score; pctile = stress-direction percentile over 10y (higher = more stress); stress zone = pctile ≥ 90 or directional z ≥ 2. Click a row for its chart.</div>
-  </div>
-
-  <!-- 3. Auction monitor -->
-  <div id="st-anchor-auc" class="macro-section">
-    <div class="macro-section-title">Global Auction Monitor</div>
+      </div>
+    </details>
+    <details class="st-fold" id="st-fold-auc">
+      <summary>Auction monitor <span class="st-mut" style="font-weight:400" id="st-fold-auc-sum"></span></summary>
+      <div class="st-fold-body">
     <div class="st-filter" id="st-auc-filter"></div>
     <div id="st-auc-ez"></div>
     <div class="st-h" style="margin-top:6px;">Upcoming (next ~2 weeks)</div>
@@ -2586,11 +2656,11 @@
     <div class="st-scroll"><table class="st-table" id="st-auc-recent"></table></div>
     <div class="st-note" id="st-auc-method"></div>
     <div class="st-srcline" id="st-auc-sources"></div>
-  </div>
-
-  <!-- 4. Investor base -->
-  <div id="st-anchor-hold" class="macro-section">
-    <div class="macro-section-title">Investor Base</div>
+      </div>
+    </details>
+    <details class="st-fold" id="st-fold-hold">
+      <summary>Investor base</summary>
+      <div class="st-fold-body">
     <div class="st-filter" id="st-hold-filter"></div>
     <div class="st-grid2">
       <div class="macro-mini-chart" style="cursor:default;">
@@ -2608,22 +2678,24 @@
     <div class="st-h" style="margin-top:14px;">Cross-country snapshot</div>
     <div class="st-scroll"><table class="st-table" id="st-hold-cmp"></table></div>
     <div class="st-note" id="st-hold-notes"></div>
-  </div>
-
-  <!-- 5. Fiscal / market context -->
-  <div id="st-anchor-fiscal" class="macro-section">
-    <div class="macro-section-title">Fiscal &amp; Market Context</div>
+      </div>
+    </details>
+    <details class="st-fold" id="st-fold-fiscal">
+      <summary>Fiscal and market context</summary>
+      <div class="st-fold-body">
     <div class="st-scroll"><table class="st-table" id="st-fiscal-table"></table></div>
     <div class="st-note">Hover a cell for source and as-of date. <sup class="st-m">m</sup> manual table · <sup class="st-m">e</sup> IMF/OECD estimate · <sup class="st-m">~</sup> approximate · <span class="st-badge st-b-stale">stale</span> older than expected.</div>
-  </div>
-
-  <!-- 6. Stress calendar -->
-  <div id="st-anchor-cal" class="macro-section">
-    <div class="macro-section-title">Stress Calendar (next ~90 days)</div>
+      </div>
+    </details>
+    <details class="st-fold" id="st-fold-cal">
+      <summary>Stress calendar (next ~90 days)</summary>
+      <div class="st-fold-body">
     <div class="st-card">
       <div class="st-timeline" id="st-cal-timeline"></div>
       <div id="st-cal-list" style="margin-top:22px;"></div>
     </div>
+      </div>
+    </details>
   </div>
 
   <div class="st-foot" id="st-foot"></div>
@@ -5105,14 +5177,14 @@ function _renderLiqSimpleChart(canvasId, obs, color, sid, units) {
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Stress & Auctions tab
-// Data: site/data/stress/{regime,indicators,leading,auctions,holdings,fiscal,calendar}.json
+// Data: site/data/stress/{absorption,regime,indicators,leading,auctions,holdings,fiscal,calendar}.json
 // (served via the /api/stress/<name> shim). Every renderer is defensive: missing
 // files / fields / nulls degrade to muted "n/a" badges and never throw upward.
 // ══════════════════════════════════════════════════════════════════════════════
 
 let _stLoaded = false
-const _ST = { d: {}, aucAll: false, aucCountry: 'ALL', holdCountry: null, indFilter: 'all', openRegimes: new Set() }
-const _ST_FILES = ['regime', 'indicators', 'leading', 'auctions', 'holdings', 'fiscal', 'calendar']
+const _ST = { d: {}, openQ: null, aucAll: false, aucCountry: 'ALL', holdCountry: null, indFilter: 'all', openRegimes: new Set() }
+const _ST_FILES = ['absorption', 'regime', 'indicators', 'leading', 'auctions', 'holdings', 'fiscal', 'calendar']
 const _ST_NA = '<span class="st-na">n/a</span>'
 const _ST_COUNTRIES = ['US', 'CA', 'DE', 'FR', 'IT', 'JP', 'UK']
 const _ST_EZ = ['DE', 'FR', 'IT']
@@ -5222,6 +5294,7 @@ async function loadStressSection() {
     } catch (e) { return [f, null] }
   }))
   results.forEach(([f, d]) => { _ST.d[f] = d })
+  _stSafe('st-q-cards', _stRenderAbsorption)
   _stSafe('st-banner', _stRenderBanner)
   _stSafe('st-regime-table', _stRenderRegimeTable)
   _stSafe('st-hist-note', _stRenderRegimeHistory)
@@ -5234,9 +5307,289 @@ async function loadStressSection() {
   _stSafe('st-fiscal-table', _stRenderFiscal)
   _stSafe('st-cal-list', _stRenderCalendar)
   _stSafe('st-foot', _stRenderFooter)
+  _stSafe('st-fold-regime-sum', _stRenderFoldSummaries)
   const ok = results.filter(r => r[1]).length
   const gen = results.map(r => r[1] && r[1].generated_at).filter(Boolean).sort().pop()
   if (st) st.textContent = `${ok}/${_ST_FILES.length} feeds loaded` + (gen ? ` · generated ${gen.slice(0, 16).replace('T', ' ')} UTC` : '')
+}
+
+// ── 0. Absorption view: three questions, flags, quiet print, countries ──────
+const _ST_TONE = { good: '#2fd18c', warn: '#f5a623', bad: '#f05252', neutral: '#5b6480' }
+const _ST_VERDICT = { ok: '#2fd18c', watch: '#f5a623', strain: '#f05252' }
+function _stFlagCol(f) { return f.severity === 'extreme' ? '#f05252' : '#f5a623' }
+function _stFlagPos(f) {
+  return _stN(f.pct) && f.pct >= 90 ? `${f.pct >= 99.5 ? '99th+' : Math.round(f.pct) + 'th'} percentile`
+    : _stN(f.z) ? `${f.z.toFixed(1)} std devs` : ''
+}
+function _stFlagVal(v, units, signed) {
+  if (!_stN(v)) return 'n/a'
+  const sg = signed && v > 0 ? '+' : v < 0 ? '-' : '', a = Math.abs(v)
+  if (units === '$bn') return sg + (a >= 1000 ? '$' + (a / 1000).toFixed(2) + ' tn' : '$' + a.toFixed(a < 10 ? 1 : 0) + ' bn')
+  const n = a >= 100 ? a.toFixed(0) : a >= 10 ? a.toFixed(1) : a.toFixed(2)
+  return sg + n + (units === '%' ? '%' : units ? ' ' + units : '')
+}
+function _stMkChart(id, cfg) {
+  _stDestroy(id)
+  const c = document.getElementById(id)
+  if (!c) return
+  try { _macroChartInstances[id] = new Chart(c.getContext('2d'), cfg) }
+  catch (e) { console.error('[stress] chart ' + id + ' failed', e) }
+}
+function _stLineOpts(fmt, legend) {
+  return { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+    plugins: { macroWatermark: { enabled: true },
+      legend: { display: !!legend, position: 'bottom', labels: { color: '#8a93ad', boxWidth: 10, font: { size: 10 } } },
+      tooltip: { ..._ST_TOOLTIP, callbacks: { label: c => `${c.dataset.label}: ${_stN(c.parsed.y) ? fmt(c.parsed.y) : 'n/a'}` } } },
+    scales: { x: { ticks: { ..._ST_TICK, maxTicksLimit: 8, maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { position: 'right', ticks: { ..._ST_TICK, callback: v => fmt(v) }, grid: _ST_GRID } } }
+}
+function _stOpenFlag(f) {
+  if (!f) return
+  const I = _ST.d.indicators, L = _ST.d.leading
+  const x = f.kind === 'leading' ? _stArr(L && L.series).find(r => r.id === f.id)
+                                 : _stArr(I && I.indicators).find(r => r.id === f.id)
+  if (!x) return
+  if (f.kind === 'leading') _stOpenLeading(x); else _stOpenIndicator(x)
+  const meta = document.getElementById('st-modal-meta')
+  if (meta) meta.innerHTML = `<div style="color:var(--text);font-size:12.5px;line-height:1.5">${_stEsc(f.what)}</div>
+    <div style="font-size:12.5px;line-height:1.5;margin:3px 0 4px;color:var(--subtext)">${_stEsc(f.why)}</div>
+    <div>${_stEsc(f.trigger || '')}</div>` + meta.innerHTML
+}
+
+function _stRenderAbsorption() {
+  const A = _ST.d.absorption
+  const cards = document.getElementById('st-q-cards')
+  if (!A) {
+    cards.innerHTML = `<div class="st-card">${_stMissing('absorption')}</div>`
+    ;['st-flags', 'st-tracker'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = _stMissing('absorption') })
+    return
+  }
+  const flags = _stArr(A.flags), fById = Object.fromEntries(flags.map(f => [f.id, f]))
+  cards.innerHTML = _stArr(A.questions).map((q, i) => {
+    const v = _stObj(q.verdict), h = _stObj(q.headline), col = _ST_VERDICT[v.level] || '#4f9eff'
+    const keys = _stArr(q.metrics).filter(m => m.key)
+    const fl = _stArr(q.flags).map(id => fById[id]).filter(Boolean)
+    return `<div class="st-card st-q" style="border-top-color:${col}">
+      <div class="st-q-top"><span class="st-q-n">${i + 1} · ${_stEsc(q.title)}</span>
+        <span class="st-badge" style="background:${col}22;color:${col};font-size:11px;padding:2px 8px" title="${_stEsc(v.rule || '')}">${_stEsc(v.label || 'n/a')}</span></div>
+      <div class="st-q-question">${_stEsc(q.question)}</div>
+      <div class="st-q-big">${_stEsc(h.value || 'n/a')}</div>
+      <div style="font-size:12px;color:var(--text)">${_stEsc(h.label || '')}${h.as_of ? ` <span class="st-mut">· ${_stEsc(h.as_of)}</span>` : ''}</div>
+      <div class="st-sub" style="line-height:1.45">${_stEsc(h.sub || '')}</div>
+      <ul class="st-q-list">${keys.map(m => `<li title="${_stEsc(m.note || '')}"><span><i class="st-tone" style="background:${_ST_TONE[m.tone] || _ST_TONE.neutral}"></i>${_stEsc(m.label)}</span><span>${_stEsc(m.text).replace(/ (bn|tn|bp|pts)\b/g, '&nbsp;$1')}</span></li>`).join('')}</ul>
+      ${fl.length ? `<div class="st-q-flags">${fl.map(f => { const c = _stFlagCol(f)
+        return `<span class="st-chip" data-fid="${_stEsc(f.id)}" style="color:${c};border-color:${c}55;background:${c}14" title="${_stEsc(f.what + '\n' + f.why)}">&#9873; ${_stEsc(f.label)} · ${_stEsc(_stFlagPos(f))}</span>` }).join('')}</div>` : ''}
+      <div class="st-sub" style="margin-top:auto;padding-top:10px;line-height:1.5">${_stEsc(v.text || '')}</div>
+      <button class="st-q-more" data-q="${_stEsc(q.id)}">Details</button></div>`
+  }).join('')
+  cards.querySelectorAll('.st-chip[data-fid]').forEach(el => el.addEventListener('click', () => _stOpenFlag(fById[el.dataset.fid])))
+  cards.querySelectorAll('.st-q-more').forEach(b => b.addEventListener('click', () => _stToggleQDetail(b.dataset.q)))
+  const note = document.getElementById('st-abs-note')
+  if (note) note.textContent = (_stObj(A.method).purpose || '') + ' Hover a line for what it means; hover a verdict for its rule.'
+
+  // flags
+  const fl = document.getElementById('st-flags'), fsum = document.getElementById('st-flags-summary')
+  const nRed = flags.filter(f => f.severity === 'extreme').length
+  if (fsum) fsum.textContent = flags.length ? `· ${flags.length} beyond threshold, ${nRed} of them red` : '· none'
+  fl.innerHTML = flags.length ? `<div class="st-flags-grid">${flags.map(f => {
+    const c = _stFlagCol(f)
+    return `<div class="st-flag ${f.severity === 'extreme' ? 'sev-extreme' : ''}" data-fid="${_stEsc(f.id)}">
+      <div class="st-flag-head"><span class="st-badge st-b-muted">${_stEsc(f.question_label || '')}</span>
+        <span class="st-flag-name">${_stEsc(f.label)}</span>
+        <span class="st-flag-val" style="color:${c}">${_stEsc(_stFlagVal(f.latest, f.units))} <span class="st-mut">· ${_stEsc(_stFlagPos(f))}</span></span></div>
+      <div class="st-flag-what">${_stEsc(f.what)}</div>
+      <div class="st-flag-why">${_stEsc(f.why)}</div>
+      <div class="st-mut" style="margin-top:5px">As of ${_stEsc(f.as_of || 'n/a')}${f.stale ? ' <span class="st-badge st-b-stale">stale</span>' : ''}${_stN(f.chg_3m) ? ` · 3-month change ${_stEsc(_stFlagVal(f.chg_3m, f.units === '%' ? 'pts' : f.units, true))}` : ''}</div></div>`
+  }).join('')}</div>` : '<div class="st-card st-sub">Nothing is beyond its flag threshold.</div>'
+  fl.querySelectorAll('.st-flag[data-fid]').forEach(el => el.addEventListener('click', () => _stOpenFlag(fById[el.dataset.fid])))
+  const fnote = document.getElementById('st-flags-note')
+  if (fnote) fnote.textContent = (_stObj(A.method).flags || '') + ' Amber = flagged, red = extreme. Click a flag for its history.'
+
+  _stRenderTracker(A)
+  _stRenderCountries(A)
+}
+
+function _stRenderTracker(A) {
+  const el = document.getElementById('st-tracker'), T = _stObj(A.tracker), rows = _stArr(T.rows)
+  if (!rows.length) { el.innerHTML = _stMissing('absorption'); return }
+  const lc = { adding: '#f5a623', draining: '#4f9eff', flat: '#8a93ad' }[T.level] || '#8a93ad'
+  const chg = (r, v) => !_stN(v) ? _ST_NA : `<span style="color:${v > 0 ? 'var(--text)' : v < 0 ? 'var(--subtext)' : 'var(--subtext)'}">${v > 0 ? '+' : ''}${r.units === '%' ? v.toFixed(1) + ' pts' : Math.round(v).toLocaleString('en-US')}</span>`
+  el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:4px">
+      <span style="font-size:17px;font-weight:700;color:var(--text)">${_stEsc(T.headline || '')}</span>
+      ${T.level ? `<span class="st-badge" style="background:${lc}22;color:${lc}">${_stEsc(T.level)} over 3 months</span>` : ''}</div>
+    <div class="st-sub" style="margin-bottom:10px;line-height:1.5">${_stEsc(T.sub || '')}</div>
+    <div class="st-scroll" style="border:none"><table class="st-table"><thead><tr><th class="l">Measure</th><th>Latest</th><th>Δ 3m</th><th>Δ 12m</th><th>Δ year to date</th><th>Since 2018</th><th class="l">What it tells you</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="st-lbl">${_stEsc(r.label)}</td>
+      <td>${r.units === '%' ? _stF(r.latest, 1, '%') : '$' + Math.round(r.latest).toLocaleString('en-US') + ' bn'}</td>
+      <td>${chg(r, r.chg_13w)}</td><td>${chg(r, r.chg_52w)}</td><td>${chg(r, r.chg_ytd)}</td>
+      <td>${_stSpark(r.history, '#4f9eff')}</td>
+      <td class="l st-sub" style="white-space:normal;min-width:240px">${_stEsc(r.what || '')}</td></tr>`).join('') + `</tbody></table></div>
+    <div class="st-note">${_stEsc(T.note || '')} As of ${_stEsc((rows[0] || {}).as_of || 'n/a')}.</div>`
+}
+
+function _stRenderCountries(A) {
+  const el = document.getElementById('st-countries'), rows = _stArr(A.countries)
+  if (!rows.length) { el.innerHTML = `<tbody><tr><td class="l">${_stMissing('absorption')}</td></tr></tbody>`; return }
+  const bp = v => !_stN(v) ? _ST_NA : `<span style="color:${v >= 50 ? 'var(--red)' : v >= 25 ? 'var(--amber)' : v <= -25 ? 'var(--green)' : 'var(--text)'}">${v > 0 ? '+' : ''}${Math.round(v)}</span>`
+  const lvl = (v, warn, bad, d = 1, suf = '') => !_stN(v) ? _ST_NA : `<span style="color:${v >= bad ? 'var(--red)' : v >= warn ? 'var(--amber)' : 'var(--text)'}">${v.toFixed(d)}${suf}</span>`
+  const auc = a => { if (!a || !a.label) return '<span class="st-mut">—</span>'
+    const c = { weak: '#f05252', soft: '#f5a623', normal: '#8a93ad', strong: '#2fd18c' }[a.label] || '#8a93ad'
+    return `<span class="st-badge" style="background:${c}22;color:${c}" title="${_stEsc(`${a.weak} weak, ${a.strong} strong of the last ${a.n} note and bond auctions, to ${a.as_of}`)}">${_stEsc(a.label)}</span>` }
+  el.innerHTML = `<thead><tr><th class="l">Country</th>
+      <th title="General government gross debt, % of GDP (IMF)">Debt / GDP</th>
+      <th title="General government deficit, % of GDP (IMF)">Deficit</th>
+      <th title="Net interest as % of government revenue (IMF)">Interest / revenue</th>
+      <th>10y yield</th><th title="Change in the 10y yield, basis points">Δ 1m</th><th>Δ 3m</th><th>Δ 1y</th><th>Past year</th>
+      <th title="IMF next-year real growth plus CPI inflation">Nominal growth</th>
+      <th title="10y yield minus nominal growth. Positive means debt compounds faster than the economy grows.">Yield − growth</th>
+      <th title="Yearly rise in debt/GDP if all debt paid today's 10y yield, in points of GDP">Debt drift / yr</th>
+      <th title="Share of government debt held by non-residents">Foreign-held</th>
+      <th title="Share of government debt held by the central bank">Central bank</th>
+      <th title="Quality of the last ten note and bond auctions against two years of history">Auctions</th></tr></thead><tbody>` +
+    rows.map(c => `<tr>
+      <td class="st-lbl" style="min-width:120px">${_stCC(c.cc)} ${_stEsc(c.name || '')}</td>
+      <td>${lvl(c.debt_gdp, 90, 120, 0, '%')}</td><td>${lvl(c.deficit_gdp, 3, 5, 1, '%')}</td>
+      <td>${lvl(c.interest_revenue, 8, 12, 1, '%')}</td>
+      <td title="${_stEsc('As of ' + (c.yield_as_of || 'n/a'))}">${_stF(c.yield_10y, 2, '%')}</td>
+      <td>${bp(c.chg_1m_bp)}</td><td>${bp(c.chg_3m_bp)}</td><td>${bp(c.chg_1y_bp)}</td>
+      <td>${_stSpark(c.yield_history, _stN(c.chg_3m_bp) && c.chg_3m_bp >= 50 ? '#f05252' : '#4f9eff')}</td>
+      <td>${_stF(c.nominal_growth, 1, '%')}</td>
+      <td>${!_stN(c.r_minus_g) ? _ST_NA : `<span style="color:${c.r_minus_g > 0.25 ? 'var(--red)' : c.r_minus_g > -0.25 ? 'var(--amber)' : 'var(--green)'}">${c.r_minus_g > 0 ? '+' : ''}${c.r_minus_g.toFixed(2)}</span>`}</td>
+      <td>${!_stN(c.debt_drift) ? _ST_NA : `<span style="color:${c.debt_drift >= 3 ? 'var(--red)' : c.debt_drift >= 1 ? 'var(--amber)' : 'var(--text)'}">${c.debt_drift > 0 ? '+' : ''}${c.debt_drift.toFixed(1)} pts</span>`}</td>
+      <td title="${_stEsc('As of ' + (c.holders_as_of || 'n/a'))}">${_stF(c.foreign_share, 0, '%')}</td>
+      <td title="${_stEsc(_stN(c.cb_chg_12m_pct) ? 'Central bank holdings ' + (c.cb_chg_12m_pct > 0 ? '+' : '') + c.cb_chg_12m_pct.toFixed(1) + '% over 12 months' : '')}">${_stF(c.cb_share, 0, '%')}</td>
+      <td>${auc(c.auctions)}</td></tr>`).join('') + '</tbody>'
+  const note = document.getElementById('st-countries-note')
+  if (note) note.textContent = 'Yield changes in basis points: amber at +25, red at +50. ' + (_stObj(A.method).debt_drift || '') + ' Full fiscal and holder detail is under Reference Data.'
+}
+
+function _stToggleQDetail(qid) {
+  const box = document.getElementById('st-q-detail'), A = _ST.d.absorption
+  const btns = document.querySelectorAll('#st-q-cards .st-q-more')
+  ;['st-qd-c1', 'st-qd-c2', 'st-qd-c3'].forEach(_stDestroy)
+  if (!A || _ST.openQ === qid) {
+    _ST.openQ = null; box.style.display = 'none'; box.innerHTML = ''
+    btns.forEach(b => { b.classList.remove('active'); b.textContent = 'Details' })
+    return
+  }
+  _ST.openQ = qid
+  btns.forEach(b => { const on = b.dataset.q === qid; b.classList.toggle('active', on); b.textContent = on ? 'Hide details' : 'Details' })
+  const q = _stArr(A.questions).find(x => x.id === qid); if (!q) return
+  const d = _stObj(q.detail), v = _stObj(q.verdict)
+  const tbl = `<div class="st-scroll" style="border:none;margin-top:12px"><table class="st-table"><thead><tr><th class="l">Measure</th><th>Reading</th><th class="l">What it means</th><th>As of</th></tr></thead><tbody>` +
+    _stArr(q.metrics).map(m => `<tr><td class="st-lbl"><i class="st-tone" style="background:${_ST_TONE[m.tone] || _ST_TONE.neutral}"></i>${_stEsc(m.label)}</td>
+      <td style="font-weight:600;color:var(--text)">${_stEsc(m.text)}</td>
+      <td class="l st-sub" style="white-space:normal;min-width:260px" title="${_stEsc(m.source || '')}">${_stEsc(m.note || '')}</td>
+      <td class="st-mut">${_stEsc(m.as_of || '')}</td></tr>`).join('') + '</tbody></table></div>'
+  const chart = (id, title, sub) => `<div class="macro-mini-chart" style="cursor:default"><div class="macro-mini-chart-header">
+      <span class="macro-mini-chart-title">${_stEsc(title)}</span><span class="st-mut">${_stEsc(sub || '')}</span></div>
+      <div class="st-chart-sm"><canvas id="${id}"></canvas></div></div>`
+  let charts = '', extra = '', top = '', draw = () => {}
+  const tn = v => '$' + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + ' tn'
+  if (qid === 'supply') {
+    const w = _stObj(d.wall), ih = _stObj(d.interest_history), pj = _stObj(d.projection), sc = _stArr(pj.scenarios)
+    if (sc.length) top = `<div style="margin-bottom:14px">${chart('st-qd-c3', 'Where the interest bill goes: net interest as a share of federal receipts',
+        _stN(pj.breakeven_shift_bp) ? `yields would need to move ${(pj.breakeven_shift_bp / 100).toFixed(2)} pts to hold today's ${pj.today_pct}% in ${pj.horizon}` : '')}
+      <div class="st-note">${_stEsc(pj.note || '')}</div></div>`
+    charts = chart('st-qd-c1', 'Maturity wall: debt coming due by year', w.as_of ? 'outstanding at ' + w.as_of : '') +
+             chart('st-qd-c2', 'Share of federal receipts, trailing 12 months', 'interest alone, and with entitlements')
+    draw = () => {
+      if (sc.length) { const cols = { '0': '#dce1f0', '100': '#f05252', '-100': '#f5a623', '-200': '#2fd18c' }
+        const yrs = ['Today', ...sc[0].path.map(x => x.year)]
+        _stMkChart('st-qd-c3', { type: 'line',
+          data: { labels: yrs, datasets: [...sc.map(x => ({ label: x.label, data: [pj.today_pct, ...x.path.map(y => y.pct)],
+              borderColor: cols[String(x.shift_bp)] || '#4f9eff', backgroundColor: cols[String(x.shift_bp)] || '#4f9eff',
+              borderWidth: x.shift_bp === 0 ? 2.6 : 1.6, pointRadius: 2.5, tension: .15 })),
+            { label: 'Today', data: yrs.map(() => pj.today_pct), borderColor: '#8a93ad', borderDash: [5, 4], borderWidth: 1, pointRadius: 0 }] },
+          options: _stLineOpts(v => v.toFixed(1) + '%', true) }) }
+      const ys = _stArr(w.years)
+      if (ys.length) _stMkChart('st-qd-c1', { type: 'bar',
+        data: { labels: ys.map(y => y.year), datasets: [
+          { label: 'Bills', data: ys.map(y => y.bills), backgroundColor: '#4f9eff' },
+          { label: 'Notes and bonds', data: ys.map(y => y.coupons), backgroundColor: '#ff9a3c' }] },
+        options: { ..._stLineOpts(tn, true), scales: { x: { stacked: true, ticks: _ST_TICK, grid: { display: false } },
+          y: { stacked: true, position: 'right', ticks: { ..._ST_TICK, callback: v => tn(v) }, grid: _ST_GRID } } } })
+      if (_stArr(ih.dates).length) _stMkChart('st-qd-c2', { type: 'line',
+        data: { labels: ih.dates, datasets: [
+          { label: 'Net interest', data: ih.interest_pct, borderColor: '#ff9a3c', backgroundColor: '#ff9a3c', borderWidth: 1.8, pointRadius: 0, tension: .2 },
+          { label: 'Interest plus entitlements', data: ih.tie_pct, borderColor: '#f05252', backgroundColor: '#f05252', borderWidth: 1.8, pointRadius: 0, tension: .2 }] },
+        options: _stLineOpts(v => v.toFixed(0) + '%', true) })
+    }
+  } else if (qid === 'demand') {
+    const b = _stObj(d.buyers), us = _stObj(_stObj(d.auctions_by_country).US)
+    charts = chart('st-qd-c1', 'Who bought the new Treasuries', b.from ? `${b.from} to ${b.as_of}, $bn` : '') +
+             chart('st-qd-c2', 'US auction quality, rolling average of the last 10', 'below zero = weaker than usual')
+    const rate = r => { const c = { weak: '#f05252', strong: '#2fd18c', neutral: '#8a93ad' }[r] || '#8a93ad'
+      return `<span class="st-badge" style="background:${c}22;color:${c}">${_stEsc(r || 'n/a')}</span>` }
+    extra = (_stArr(d.us_auctions).length ? `<div class="st-h" style="margin-top:16px">Last ${_stArr(d.us_auctions).length} US note and bond auctions</div>
+      <div class="st-scroll" style="border:none"><table class="st-table"><thead><tr><th class="l">Date</th><th class="l">Maturity</th><th title="Bids received per dollar sold">Bid-to-cover</th><th title="Clearing yield minus the prior day's market yield, basis points. Positive = had to pay up.">Tail (bp)</th><th>Yield</th><th title="Average of bid-to-cover and tail z-scores against two years of the same maturity">Score</th><th>Rating</th></tr></thead><tbody>` +
+      _stArr(d.us_auctions).map(a => `<tr><td class="l">${_stEsc(a.date)}</td><td class="l">${_stEsc(a.tenor)}</td><td>${_stF(a.btc)}</td><td>${_stSigned(a.tail_bp, 1)}</td><td>${_stF(a.yield, 3, '%')}</td><td>${_stSigned(a.score, 2)}</td><td>${rate(a.rating)}</td></tr>`).join('') +
+      '</tbody></table></div>' : '') + (b.note ? `<div class="st-note">${_stEsc(b.note)}</div>` : '')
+    draw = () => {
+      const rows = _stArr(b.rows)
+      if (rows.length) _stMkChart('st-qd-c1', { type: 'bar',
+        data: { labels: rows.map(r => r.label), datasets: [{ label: 'Change in holdings', data: rows.map(r => r.chg),
+          backgroundColor: rows.map(r => _ST_SECTOR_COLOR[r.key] || '#4f9eff') }] },
+        options: { ..._stLineOpts(v => '$' + Math.round(v) + ' bn', false), indexAxis: 'y',
+          scales: { x: { position: 'bottom', ticks: { ..._ST_TICK, callback: v => '$' + v + ' bn' }, grid: _ST_GRID },
+                    y: { ticks: { ..._ST_TICK, font: { size: 10.5 } }, grid: { display: false } } },
+          plugins: { macroWatermark: { enabled: true }, legend: { display: false },
+            tooltip: { ..._ST_TOOLTIP, callbacks: { label: c => `${c.parsed.x > 0 ? '+' : ''}$${Math.round(c.parsed.x)} bn (${rows[c.dataIndex].share_of_change}% of the increase)` } } } } })
+      const roll = _stArr(us.rolling)
+      if (roll.length) _stMkChart('st-qd-c2', { type: 'line',
+        data: { labels: roll.map(p => p[0]), datasets: [
+          { label: 'Auction score', data: roll.map(p => p[1]), borderColor: '#4ecdc4', backgroundColor: 'rgba(78,205,196,.10)', fill: true, borderWidth: 1.8, pointRadius: 0, tension: .2 },
+          { label: 'Soft below', data: roll.map(() => -0.2), borderColor: '#f5a623', borderDash: [5, 4], borderWidth: 1, pointRadius: 0 },
+          { label: 'Weak below', data: roll.map(() => -0.5), borderColor: '#f05252', borderDash: [5, 4], borderWidth: 1, pointRadius: 0 }] },
+        options: _stLineOpts(v => v.toFixed(2), true) })
+    }
+  } else if (qid === 'cushion') {
+    const rg = _stObj(d.reserves_gdp), tr = _stArr(_stObj(A.tracker).rows)
+    const bills = tr.find(r => /bills$/.test(r.label)) || {}, bs = tr.find(r => r.label === 'Fed balance sheet') || {}
+    charts = chart('st-qd-c1', 'Bank reserves as a share of GDP', 'dashed line = level when repo seized up, September 2019') +
+             chart('st-qd-c2', 'Fed balance sheet and its Treasury bill holdings', '$bn')
+    draw = () => {
+      const h = _stArr(rg.history)
+      if (h.length) _stMkChart('st-qd-c1', { type: 'line',
+        data: { labels: h.map(p => p[0]), datasets: [
+          { label: 'Reserves / GDP', data: h.map(p => p[1]), borderColor: '#4f9eff', backgroundColor: 'rgba(79,158,255,.10)', fill: true, borderWidth: 1.8, pointRadius: 0, tension: .15 },
+          ...(_stN(rg.sep_2019) ? [{ label: 'September 2019', data: h.map(() => rg.sep_2019), borderColor: '#f05252', borderDash: [5, 4], borderWidth: 1, pointRadius: 0 }] : [])] },
+        options: _stLineOpts(v => v.toFixed(1) + '%', true) })
+      const hb = _stArr(bs.history), hl = new Map(_stArr(bills.history).map(p => [p[0], p[1]]))
+      if (hb.length) { const o = _stLineOpts(v => '$' + Math.round(v).toLocaleString('en-US'), true)
+        o.scales.y2 = { position: 'left', ticks: { ..._ST_TICK, callback: v => '$' + Math.round(v) }, grid: { display: false } }
+        _stMkChart('st-qd-c2', { type: 'line',
+          data: { labels: hb.map(p => p[0]), datasets: [
+            { label: 'Fed balance sheet (right)', data: hb.map(p => p[1]), borderColor: '#dce1f0', backgroundColor: '#dce1f0', borderWidth: 1.8, pointRadius: 0, tension: .15, yAxisID: 'y' },
+            { label: 'Treasury bills held (left)', data: hb.map(p => hl.has(p[0]) ? hl.get(p[0]) : null), borderColor: '#f5a623', backgroundColor: '#f5a623', borderWidth: 1.8, pointRadius: 0, tension: .15, spanGaps: true, yAxisID: 'y2' }] },
+          options: o }) }
+    }
+  }
+  const col = _ST_VERDICT[v.level] || '#4f9eff'
+  box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline">
+      <span style="font-size:15px;font-weight:700;color:var(--text)">${_stEsc(q.title)}: ${_stEsc(q.question)}</span>
+      <span class="st-badge" style="background:${col}22;color:${col}">${_stEsc(v.label || '')}</span></div>
+    <div class="st-sub" style="margin:4px 0 12px;line-height:1.5">${_stEsc(v.text || '')}</div>
+    ${top}<div class="st-grid2">${charts}</div>${tbl}${extra}
+    <div class="st-note"><b>How the verdict is set:</b> ${_stEsc(v.rule || '')}</div>`
+  box.style.display = 'block'
+  requestAnimationFrame(draw)
+}
+
+function _stRenderFoldSummaries() {
+  const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t ? '· ' + t : '' }
+  const R = _ST.d.regime, h = _stObj(R && R.headline)
+  set('st-fold-regime-sum', _stN(h.overall_stress) ? `overall stress ${h.overall_stress.toFixed(1)} (${h.overall_level || h.level || 'n/a'}), dominant: ${h.label || h.regime || 'n/a'}` : '')
+  const I = _ST.d.indicators, inds = _stArr(I && I.indicators)
+  set('st-fold-ind-sum', inds.length ? `${inds.filter(x => _stObj(x.stats).stress_zone).length} of ${inds.filter(x => x.status === 'ok').length} live indicators in the stress zone` : '')
+  const cs = _stArr(_stObj(_ST.d.absorption).countries).filter(c => c.auctions && c.auctions.label)
+  set('st-fold-auc-sum', cs.map(c => `${c.cc} ${c.auctions.label}`).join(', '))
+  document.querySelectorAll('#section-stress details.st-fold').forEach(d => {
+    if (d.dataset.bound) return
+    d.dataset.bound = '1'
+    d.addEventListener('toggle', () => { if (!d.open) return
+      d.querySelectorAll('canvas').forEach(c => { const ch = _macroChartInstances[c.id]; if (ch) { try { ch.resize(); ch.update('none') } catch (e) {} } }) })
+  })
 }
 
 // ── 1. Regime monitor ───────────────────────────────────────────────────────
@@ -5877,7 +6230,7 @@ function _stRenderCalendar() {
 // ── Footer: sources + stubs ─────────────────────────────────────────────────
 function _stRenderFooter() {
   const el = document.getElementById('st-foot')
-  const names = { regime: 'Regime monitor', indicators: 'Indicators', leading: 'Early-warning panel', auctions: 'Auctions', holdings: 'Investor base', fiscal: 'Fiscal', calendar: 'Calendar' }
+  const names = { absorption: 'Three questions, flags and countries', regime: 'Regime monitor', indicators: 'Indicators', leading: 'Early-warning panel', auctions: 'Auctions', holdings: 'Investor base', fiscal: 'Fiscal', calendar: 'Calendar' }
   let html = `<p style="font-weight:700;color:var(--text);margin-bottom:6px;">Data sources &amp; status</p>`
   _ST_FILES.forEach(f => {
     const d = _ST.d[f]
