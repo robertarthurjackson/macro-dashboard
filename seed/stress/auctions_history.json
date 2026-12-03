@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-02T10:30:04Z",
+"fetched_at": "2026-12-03T14:25:49Z",
 "records": {
 "US|2026-10-08|912810UW6|30Y": {
 "country": "US",
@@ -55752,6 +55752,82 @@
 "buyers": null,
 "source": "Deutsche Finanzagentur auction results (emissionshistorie_en.xlsx)",
 "size_usd": 3670362904
+},
+"US|2026-12-02|912797XQ5|17W bill": {
+"country": "US",
+"instrument": "Bill",
+"tenor": "17W bill",
+"tenor_years": 0.327,
+"security": "17-Week Bill",
+"id": "912797XQ5",
+"date": "2026-12-02",
+"currency": "USD",
+"offered": 75000000000.0,
+"allotted": 82702875700.0,
+"tendered": 224841165700.0,
+"retention": null,
+"btc": 2.9,
+"yield_": 4.438,
+"yield_type": "high investment rate",
+"pre_yield": 4.32,
+"pre_yield_series": "FRED DGS3MO",
+"buyers": {
+"indirect_pct": 58.2,
+"direct_pct": 6.5,
+"dealer_pct": 35.2
+},
+"source": "US Treasury FiscalData auctions_query",
+"size_usd": 82702875700
+},
+"CA|2026-12-02|CA135087V434|5Y": {
+"country": "CA",
+"instrument": "Bond",
+"tenor": "5Y",
+"tenor_years": 5.0,
+"security": "Canada 3.500% 2032-03-01",
+"id": "CA135087V434",
+"date": "2026-12-02",
+"currency": "CAD",
+"offered": 5000000000,
+"allotted": 5000000000,
+"tendered": 13620300000,
+"retention": null,
+"btc": 2.724,
+"yield_": 3.618,
+"yield_type": "average yield",
+"pre_yield": 3.56,
+"pre_yield_series": "BoC Valet BD.CDN.5YR.DQ.YLD",
+"auction_tail_bp": 0.06,
+"buyers": {
+"dealer_pct": 57.97,
+"customer_pct": 42.03,
+"foreign_pct": 26.74
+},
+"source": "Bank of Canada Valet (AUC_* groups)",
+"size_usd": 3480200000
+},
+"JP|2026-12-03|JGB#385|10Y": {
+"country": "JP",
+"instrument": "Bond",
+"tenor": "10Y",
+"tenor_years": 10,
+"security": "JGB 10Y #385 2.8% 2036-09-20",
+"id": "JGB#385",
+"date": "2026-12-03",
+"currency": "JPY",
+"offered": null,
+"allotted": 1999800000000,
+"tendered": 6606000000000,
+"retention": null,
+"btc": 3.303,
+"yield_": 2.797,
+"yield_type": "highest accepted (lowest price) yield",
+"pre_yield": 2.783,
+"pre_yield_series": "MOF JGB curve 10Y",
+"auction_tail_bp": 1.8,
+"buyers": null,
+"source": "MOF Japan auction result page",
+"size_usd": 12554744400
 }
 }
 }
