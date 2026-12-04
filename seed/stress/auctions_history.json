@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-03T14:25:49Z",
+"fetched_at": "2026-12-04T20:08:00Z",
 "records": {
 "US|2026-10-08|912810UW6|30Y": {
 "country": "US",
@@ -55828,6 +55828,81 @@
 "buyers": null,
 "source": "MOF Japan auction result page",
 "size_usd": 12554744400
+},
+"US|2026-12-03|912797WN3|4W bill": {
+"country": "US",
+"instrument": "Bill",
+"tenor": "4W bill",
+"tenor_years": 0.077,
+"security": "4-Week Bill (reopening)",
+"id": "912797WN3",
+"date": "2026-12-03",
+"currency": "USD",
+"offered": 100000000000.0,
+"allotted": 110270697900.0,
+"tendered": 305856112400.0,
+"retention": null,
+"btc": 2.96,
+"yield_": 4.17,
+"yield_type": "high investment rate",
+"pre_yield": 4.29,
+"pre_yield_series": "FRED DGS1MO",
+"buyers": {
+"indirect_pct": 66.3,
+"direct_pct": 4.1,
+"dealer_pct": 29.6
+},
+"source": "US Treasury FiscalData auctions_query",
+"size_usd": 110270697900
+},
+"US|2026-12-03|912797WS2|8W bill": {
+"country": "US",
+"instrument": "Bill",
+"tenor": "8W bill",
+"tenor_years": 0.154,
+"security": "8-Week Bill (reopening)",
+"id": "912797WS2",
+"date": "2026-12-03",
+"currency": "USD",
+"offered": 95000000000.0,
+"allotted": 104756844500.0,
+"tendered": 274582144500.0,
+"retention": null,
+"btc": 2.79,
+"yield_": 4.245,
+"yield_type": "high investment rate",
+"pre_yield": 4.33,
+"pre_yield_series": "FRED DGS3MO",
+"buyers": {
+"indirect_pct": 65.0,
+"direct_pct": 4.1,
+"dealer_pct": 30.9
+},
+"source": "US Treasury FiscalData auctions_query",
+"size_usd": 104756844500
+},
+"JP|2026-12-04|TB#1423|3M bill": {
+"country": "JP",
+"instrument": "Bill",
+"tenor": "3M bill",
+"tenor_years": 0.25,
+"security": "T-Bill #1423 2027-03-15",
+"id": "TB#1423",
+"date": "2026-12-04",
+"currency": "JPY",
+"offered": null,
+"allotted": 2444500000000,
+"tendered": 8321500000000,
+"retention": null,
+"btc": 3.404,
+"yield_": 1.3524,
+"yield_type": "yield at average price",
+"pre_yield": null,
+"pre_yield_series": null,
+"auction_tail_bp": 4.01,
+"buyers": null,
+"source": "MOF Japan auction result page",
+"size_usd": 15346571000
 }
 }
 }
