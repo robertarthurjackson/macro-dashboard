@@ -4,3 +4,5 @@ data/
 site/data/
 .DS_Store
 .venv/
+.cache/
+stale_series.md

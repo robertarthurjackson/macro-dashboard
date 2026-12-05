@@ -118,7 +118,78 @@ def main() -> None:
         logger.warning("liq_quality failed: %s", exc)
 
     build_stress()
+    check_freshness()
     logger.info("Build complete.")
+
+
+# ── Freshness watchdog ──────────────────────────────────────────────────────
+# A series "stalls" when its newest observation is much older than its own
+# publishing rhythm. Cadence is inferred from the median gap between recent
+# points, so computed series (sofr_iorb, 2s10s, …) are covered too. Limit is
+# ~3 missed releases: daily 14d, weekly ~3w, monthly ~3m, quarterly ~10m,
+# which absorbs normal publication lag (H.10 FX weekly batches, Z.1 ~8m).
+# Series known to be discontinued upstream are reported but don't alert.
+DISCONTINUED = {"MABMM301CNM189S"}   # OECD China M3 — ends 2018-12
+
+
+def _cadence_days(obs: list[dict]) -> float:
+    ds = [date.fromisoformat(o["ts"][:10]) for o in obs[-25:]]
+    gaps = sorted((b - a).days for a, b in zip(ds, ds[1:]) if (b - a).days > 0)
+    return gaps[len(gaps) // 2] if gaps else 1
+
+
+def check_freshness() -> None:
+    """Re-fetch stalled series once, then write site/data/freshness.json and,
+    if anything is still stale, stale_series.md for CI to raise an alert."""
+    today = date.today()
+    series_dir = DATA_DIR / "series"
+
+    def scan() -> dict:
+        out = {}
+        for f in sorted(series_dir.glob("*.json")):
+            obs = json.loads(f.read_text()).get("observations") or []
+            sid = f.stem
+            if not obs:
+                out[sid] = {"last": None, "age_days": None, "limit_days": None, "stale": True,
+                            "status": "discontinued" if sid in DISCONTINUED else "empty"}
+                continue
+            last = obs[-1]["ts"][:10]
+            age = (today - date.fromisoformat(last)).days
+            limit = max(14, round(_cadence_days(obs) * 3.2))
+            stale = age > limit
+            out[sid] = {"last": last, "age_days": age, "limit_days": limit, "stale": stale,
+                        "status": ("discontinued" if sid in DISCONTINUED else "stale") if stale else "ok"}
+        return out
+
+    report = scan()
+    # Self-heal: transient source hiccups are the common cause — retry the
+    # raw catalog series that look stale, then re-export and rescan.
+    catalog = {e[0]: e for e in mc.MACRO_SERIES}
+    retry = [sid for sid, r in report.items() if r["status"] in ("stale", "empty") and sid in catalog]
+    if retry:
+        logger.warning("Stale series, retrying fetch: %s", retry)
+        start = (today - timedelta(days=int(50 * 365.25))).isoformat()
+        for sid in retry:
+            try:
+                db.insert_macro_observations(sid, mc._fetch_series(catalog[sid], start))
+                _dump(f"series/{sid}.json", payloads.build_series(sid))
+            except Exception as exc:
+                logger.warning("retry %s failed: %s", sid, exc)
+        for sid in payloads.COMPUTED_SERIES:
+            _dump(f"series/{sid}.json", payloads.build_series(sid))
+        report = scan()
+
+    _dump("freshness.json", {"generated": today.isoformat(), "series": report})
+    bad = {sid: r for sid, r in report.items() if r["status"] in ("stale", "empty")}
+    alert = ROOT / "stale_series.md"
+    if bad:
+        lines = ["| Series | Last data | Age (days) | Limit |", "|---|---|---|---|"]
+        lines += [f"| `{sid}` | {r['last'] or '—'} | {r['age_days'] if r['age_days'] is not None else '—'} "
+                  f"| {r['limit_days'] or '—'} |" for sid, r in sorted(bad.items())]
+        alert.write_text("\n".join(lines) + "\n")
+        logger.warning("%d series stale after retry: %s", len(bad), sorted(bad))
+    elif alert.exists():
+        alert.unlink()
 
 
 def build_stress() -> None:
@@ -159,9 +230,14 @@ def build_stress() -> None:
         import stress_regime
         stress_regime.build_regime()
 
+    def _outlook():
+        import stress_outlook
+        stress_outlook.build_outlook()
+
     for name, fn in (("indicators", _indicators), ("leading", _leading), ("auctions", _auctions),
                      ("holdings", _holdings), ("fiscal", _fiscal),
-                     ("absorption", _absorption), ("calendar", _calendar), ("regime", _regime)):
+                     ("absorption", _absorption), ("calendar", _calendar), ("regime", _regime),
+                     ("outlook", _outlook)):
         try:
             fn()
         except Exception as exc:

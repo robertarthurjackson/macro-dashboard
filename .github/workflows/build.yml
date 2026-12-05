@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   pages: write
+  issues: write
   id-token: write
 
 concurrency:
@@ -32,6 +33,21 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python build.py
+
+      - name: Alert on stale data
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Stale data on the dashboard"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -f stale_series.md ]; then
+            { echo "## Stale series (after automatic retry)"; cat stale_series.md; } >> "$GITHUB_STEP_SUMMARY"
+            body="$(printf 'The %s build found series that stopped updating, even after a retry.\n\n' "$(date -u +%F)"; cat stale_series.md; printf '\nRun: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+            if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "All series fresh again as of $(date -u +%F). Closing."
+          fi
 
       - name: Commit updated IBIT seed
         run: |

@@ -2167,6 +2167,16 @@
     details.st-fold[open] > summary::before { content: '\25BE'; }
     details.st-fold > .st-fold-body { padding: 2px 14px 16px; }
     .st-chart-sm { position: relative; height: 260px; }
+    .st-grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .st-grid5 > * { min-width: 0; }
+    .st-dial { padding: 12px 14px; }
+    #regime-bar { display: none; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 8px 24px; font-size: 12px;
+      background: var(--surface); border-bottom: 1px solid var(--border); cursor: pointer; color: var(--subtext); }
+    #regime-bar:hover { background: rgba(255,255,255,.03); }
+    #regime-bar .rb-k { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    #regime-bar .rb-go { margin-left: auto; color: var(--blue); white-space: nowrap; }
+    @media (max-width: 1000px) { .st-grid5 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 700px) { #regime-bar { padding: 8px 12px; } }
     @media (max-width: 1000px) { .st-flags-grid { grid-template-columns: 1fr; } }
     @media (max-width: 700px) {
       .meta-nav button { padding: 12px 12px; font-size: 12px; }
@@ -2199,6 +2209,7 @@
   <button data-section="liquidity">Liquidity</button>
   <button data-section="stress">Stress &amp; Auctions</button>
 </nav>
+<div id="regime-bar" onclick="_stGoRegime()" title="Open the regime view"></div>
 <div id="section-macro" class="section-panel active">
   <div class="macro-watchlist-wrap">
     <div class="macro-status-row">
@@ -2565,12 +2576,27 @@
   </div>
 
   <div class="macro-nav">
-    <button class="macro-nav-btn active" onclick="liqNavGo('st-anchor-abs', this)">Three Questions</button>
+    <button class="macro-nav-btn active" onclick="liqNavGo('st-anchor-outlook', this)">Regime</button>
+    <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-abs', this)">Three Questions</button>
     <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-flags', this)">Flags</button>
     <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-print', this)">Quiet Print</button>
     <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-countries', this)">Countries</button>
     <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-lead', this)">Early Warning</button>
     <button class="macro-nav-btn"        onclick="liqNavGo('st-anchor-ref', this)">Reference Data</button>
+  </div>
+
+  <!-- 0. Regime line -->
+  <div id="st-anchor-outlook" class="macro-section">
+    <div class="macro-section-title">Regime</div>
+    <div id="st-outlook-banner" class="st-card st-banner"><span class="st-sub">Loading…</span></div>
+    <div class="st-grid5" id="st-dials" style="margin-top:12px;"></div>
+    <div class="st-card" id="st-digest" style="margin-top:12px;"></div>
+    <div class="st-h" style="margin-top:18px;">Scenario tracker: which path is developing</div>
+    <div class="st-grid2" id="st-scenarios"></div>
+    <div class="st-note" id="st-scenarios-note"></div>
+    <div class="st-h" style="margin-top:18px;">How assets behaved in each regime</div>
+    <div class="st-scroll"><table class="st-table" id="st-assets"></table></div>
+    <div class="st-note" id="st-assets-note"></div>
   </div>
 
   <!-- 1. The three questions -->
@@ -2932,6 +2958,8 @@ const _MACRO_COLOR = {
   A091RC1Q027SBEA: '#ff6b6b', DEBT_PENNY: '#4f9eff', avg_debt_rate: '#a48cff',
 }
 
+let _macroFreshness = {}
+
 async function _fetchMacroSeries(sid, days) {
   const key = `${sid}:${days}`
   if (_macroChartCache[key]) return _macroChartCache[key]
@@ -3057,6 +3085,9 @@ async function loadMacroCharts() {
   // Prefetch the largest window (50y of FRED daily data ≈ 18,250 days). Backend
   // returns whatever's actually in the DB; cache key always matches the request.
   await Promise.all(uniq.map(s => _fetchMacroSeries(s.sid, 18250)))
+  // Build-time freshness report: flags cards whose data stopped updating
+  try { _macroFreshness = (await (await fetch('data/freshness.json', {cache: 'no-store'})).json()).series || {} }
+  catch (_) { _macroFreshness = {} }
 
   _renderYieldCurveSnapshot([{sid:'DFF'},{sid:'DGS3MO'},{sid:'DGS2'},
                               {sid:'DGS5'},{sid:'DGS10'},{sid:'DGS30'}])
@@ -4029,6 +4060,25 @@ function _renderTenorChartFor(sid) {
       note.remove()
     }
   }
+  // Stalled-data warning, from the build's freshness check
+  if (cv) {
+    const card = cv.closest('.macro-mini-chart')
+    const f = _macroFreshness[sid]
+    let warn = card?.querySelector('.macro-stale-note')
+    if (f && f.stale && f.status !== 'discontinued' && card) {
+      if (!warn) {
+        warn = document.createElement('div')
+        warn.className = 'macro-stale-note'
+        warn.style.cssText = 'font-size:11px;font-weight:600;color:#ff6b6b;padding:2px 8px 6px;'
+        card.appendChild(warn)
+      }
+      warn.textContent = f.last
+        ? `⚠ Data stalled — last update ${f.last} (${f.age_days} days ago). The build retried; an alert has been raised.`
+        : '⚠ No data received for this series.'
+    } else if (warn) {
+      warn.remove()
+    }
+  }
   let obs
   if (days === 0) {
     obs = fullObs
@@ -4399,9 +4449,55 @@ function _renderMacroLineChart(canvasId, obs, sid) {
     sofr_iorb:      'SOFR − IORB',
   }
 
+  // Zone bands (values in the series' own units). SOFR − IORB follows the
+  // GLI framing: −10..0 bp is the normal zone (repo trades under the reserve
+  // rate), above +10 bp is the danger zone (dealer balance sheets / reserves
+  // are short and collateral is piling up).
+  const ZONES = {
+    sofr_iorb: [
+      { from: -10, to: 0,    fill: 'rgba(47,209,140,0.10)', label: 'Normal zone',  color: 'rgba(47,209,140,0.85)' },
+      { from: 0,   to: 5,    fill: 'rgba(255,201,78,0.04)' },
+      { from: 5,   to: 10,   fill: 'rgba(255,154,60,0.07)', line: 5, lineAlpha: 0.45, label: 'Warning (+5 bp)', align: 'right', color: 'rgba(255,154,60,0.75)' },
+      { from: 10,  to: null, fill: 'rgba(255,107,107,0.08)', line: 10, label: 'Danger zone (+10 bp)', color: 'rgba(255,107,107,0.95)' },
+    ],
+  }
+  const zonePlugin = {
+    id: 'zoneBands',
+    beforeDatasetsDraw(chart) {
+      const zones = ZONES[sid]
+      if (!zones) return
+      const { ctx: c, chartArea: a, scales: { y } } = chart
+      c.save()
+      c.beginPath(); c.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); c.clip()
+      for (const z of zones) {
+        const yTop = z.to == null ? a.top : y.getPixelForValue(z.to)
+        const yBot = y.getPixelForValue(z.from)
+        c.fillStyle = z.fill
+        c.fillRect(a.left, yTop, a.right - a.left, yBot - yTop)
+        if (z.line != null) {
+          const ly = y.getPixelForValue(z.line)
+          c.strokeStyle = z.color; c.lineWidth = z.lineAlpha ? 0.9 : 1.2
+          c.globalAlpha = z.lineAlpha || 1; c.setLineDash(z.lineAlpha ? [3, 4] : [6, 5])
+          c.beginPath(); c.moveTo(a.left, ly); c.lineTo(a.right, ly); c.stroke()
+          c.setLineDash([]); c.globalAlpha = 1
+        }
+        if (z.label) {
+          const ty = z.line != null ? y.getPixelForValue(z.line) - 4 : y.getPixelForValue(z.to) + 12
+          if (ty > a.top + 8 && ty < a.bottom - 2) {
+            c.fillStyle = z.color; c.font = '600 11px system-ui, sans-serif'
+            c.textAlign = z.align || 'left'; c.textBaseline = 'alphabetic'
+            c.fillText(z.label, z.align === 'right' ? a.right - 8 : a.left + 8, ty)
+          }
+        }
+      }
+      c.restore()
+    },
+  }
+
   _macroChartInstances[canvasId] = new Chart(ctx, {
     type: 'line',
     data: { labels: xLabels, datasets },
+    plugins: [zonePlugin],
     options: {
       responsive: true,
       maintainAspectRatio: false,
@@ -4434,6 +4530,7 @@ function _renderMacroLineChart(canvasId, obs, sid) {
         },
         y: {
           position: 'right',
+          ...(sid === 'sofr_iorb' ? { suggestedMin: -15, suggestedMax: 15 } : {}),
           ticks: { color: '#888', font: { size: 11 }, maxTicksLimit: 5,
                    callback: v => _miniChartLabelValue(v, sid) },
           grid: { color: 'rgba(255,255,255,0.05)', borderDash: [4,4] },
@@ -5177,14 +5274,14 @@ function _renderLiqSimpleChart(canvasId, obs, color, sid, units) {
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Stress & Auctions tab
-// Data: site/data/stress/{absorption,regime,indicators,leading,auctions,holdings,fiscal,calendar}.json
+// Data: site/data/stress/{outlook,absorption,regime,indicators,leading,auctions,holdings,fiscal,calendar}.json
 // (served via the /api/stress/<name> shim). Every renderer is defensive: missing
 // files / fields / nulls degrade to muted "n/a" badges and never throw upward.
 // ══════════════════════════════════════════════════════════════════════════════
 
 let _stLoaded = false
 const _ST = { d: {}, openQ: null, aucAll: false, aucCountry: 'ALL', holdCountry: null, indFilter: 'all', openRegimes: new Set() }
-const _ST_FILES = ['absorption', 'regime', 'indicators', 'leading', 'auctions', 'holdings', 'fiscal', 'calendar']
+const _ST_FILES = ['outlook', 'absorption', 'regime', 'indicators', 'leading', 'auctions', 'holdings', 'fiscal', 'calendar']
 const _ST_NA = '<span class="st-na">n/a</span>'
 const _ST_COUNTRIES = ['US', 'CA', 'DE', 'FR', 'IT', 'JP', 'UK']
 const _ST_EZ = ['DE', 'FR', 'IT']
@@ -5295,6 +5392,7 @@ async function loadStressSection() {
   }))
   results.forEach(([f, d]) => { _ST.d[f] = d })
   _stSafe('st-q-cards', _stRenderAbsorption)
+  _stSafe('st-outlook-banner', _stRenderOutlook)
   _stSafe('st-banner', _stRenderBanner)
   _stSafe('st-regime-table', _stRenderRegimeTable)
   _stSafe('st-hist-note', _stRenderRegimeHistory)
@@ -5590,6 +5688,87 @@ function _stRenderFoldSummaries() {
     d.addEventListener('toggle', () => { if (!d.open) return
       d.querySelectorAll('canvas').forEach(c => { const ch = _macroChartInstances[c.id]; if (ch) { try { ch.resize(); ch.update('none') } catch (e) {} } }) })
   })
+}
+
+// ── Regime line: dials, scenarios, asset behaviour, weekly digest ───────────
+const _ST_STATUS_COL = { 'in place': null, developing: '#f5a623', 'early signs': '#8a93ad', 'no sign': '#5b6480' }
+function _stRenderRegimeBar(O) {
+  const bar = document.getElementById('regime-bar')
+  if (!bar) return
+  const r = _stObj(O && O.regime)
+  if (!r.label) { bar.style.display = 'none'; return }
+  bar.style.display = 'flex'
+  bar.innerHTML = `<span class="rb-k">Regime</span>
+    <span class="st-badge" style="background:${r.color}22;color:${r.color};font-size:11.5px;padding:2px 9px">${_stEsc(r.label)}</span>
+    <span class="rb-t">${_stN(r.weeks) ? `${r.weeks} week${r.weeks === 1 ? '' : 's'} · ` : ''}${_stEsc(r.summary || '')}</span>
+    <span class="rb-go">Details &rsaquo;</span>`
+}
+function _stGoRegime() {
+  const btn = document.querySelector('.meta-nav button[data-section="stress"]')
+  if (btn && !btn.classList.contains('active')) btn.click()
+  setTimeout(() => { const t = document.getElementById('st-anchor-outlook'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 150)
+}
+function _stRenderOutlook() {
+  const O = _ST.d.outlook
+  const banner = document.getElementById('st-outlook-banner')
+  _stRenderRegimeBar(O)
+  if (!O) { banner.innerHTML = _stMissing('outlook'); return }
+  const r = _stObj(O.regime)
+  banner.style.borderLeftColor = r.color || '#4a5168'
+  banner.innerHTML = `<div><div class="st-k">Current regime</div>
+      <div class="st-big" style="color:${r.color}">${_stEsc(r.label || 'n/a')}</div>
+      <div class="st-mut" style="margin-top:4px">since ${_stEsc(r.since || 'n/a')}${_stN(r.weeks) ? ` · ${r.weeks} weeks` : ''}</div></div>
+    <div class="st-summary"><span style="color:var(--text)">${_stEsc(r.description || '')}</span>
+      <div class="st-mut" style="margin-top:6px" title="${_stEsc(_stObj(O.method).regime || '')}">Set by rule from the five dials below, checked weekly. Hover for the rule. As of ${_stEsc(r.as_of || 'n/a')}.</div></div>`
+
+  // dials
+  const dl = document.getElementById('st-dials')
+  dl.innerHTML = _stArr(O.dials).map(d => {
+    const c = _ST_TONE[d.tone] || _ST_TONE.neutral
+    return `<div class="st-card st-dial" title="${_stEsc(d.what || '')}">
+      <div class="st-q-n">${_stEsc(d.label)}</div>
+      <div style="margin:6px 0 2px"><span class="st-badge" style="background:${c}22;color:${c};font-size:11.5px;padding:2px 8px">${_stEsc(d.state)}</span>
+        ${d.changed ? `<span class="st-mut">was ${_stEsc(d.state_week_ago)}</span>` : ''}</div>
+      <div style="font-size:18px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums">${_stEsc(d.value)}</div>
+      <div class="st-sub" style="line-height:1.4;min-height:30px">${_stEsc(d.detail || '')}</div>
+      <div style="margin-top:4px">${_stSpark(d.history, c === _ST_TONE.neutral ? '#4f9eff' : c)}</div>
+      <div class="st-mut">${_stEsc(d.as_of || '')}</div></div>`
+  }).join('')
+
+  // digest
+  const dg = _stObj(O.digest), dgEl = document.getElementById('st-digest')
+  dgEl.innerHTML = `<div class="st-h">What changed this week <span class="st-mut" style="text-transform:none;letter-spacing:0;font-weight:400">${dg.compared_with ? '· against ' + _stEsc(dg.compared_with) : ''}</span></div>
+    <ul class="st-feed">${_stArr(dg.items).map(i => `<li><i class="st-tone" style="background:${_ST_TONE[i.tone] || _ST_TONE.neutral}"></i>${_stEsc(i.text)}</li>`).join('')}</ul>`
+
+  // scenarios
+  const sc = document.getElementById('st-scenarios')
+  sc.innerHTML = _stArr(O.scenarios).map(s => {
+    const col = s.status === 'in place' ? s.color : (_ST_STATUS_COL[s.status] || '#8a93ad')
+    return `<div class="st-card" style="border-top:3px solid ${s.id === r.id ? s.color : 'var(--border)'}">
+      <div class="st-q-top"><span style="font-size:14px;font-weight:700;color:var(--text)">${_stEsc(s.label)}</span>
+        <span class="st-badge" style="background:${col}22;color:${col};font-size:11px;padding:2px 8px">${_stEsc(s.status)} · ${s.met} of ${s.total}</span></div>
+      <div class="st-sub" style="margin:4px 0 6px;line-height:1.45">${_stEsc(s.description || '')}</div>
+      <ul class="st-q-list">${_stArr(s.conditions).map(c => `<li><span><b style="display:inline-block;width:16px;color:${c.met === true ? 'var(--green)' : c.met === false ? 'var(--muted)' : 'var(--amber)'}">${c.met === true ? '&#10003;' : c.met === false ? '&#10007;' : '?'}</b>${_stEsc(c.label)}</span><span style="font-weight:400;color:var(--subtext)">${_stEsc(c.reading)}</span></li>`).join('')}</ul></div>`
+  }).join('')
+  const sn = document.getElementById('st-scenarios-note')
+  if (sn) sn.textContent = (_stObj(O.method).scenarios || '') + ' ' + (_stObj(O.method).caveat || '')
+
+  // asset behaviour
+  const A = _stObj(O.assets), at = document.getElementById('st-assets'), names = _stArr(A.assets)
+  if (!names.length) { at.innerHTML = `<tbody><tr><td class="l">${_ST_NA} <span class="st-mut">asset history unavailable</span></td></tr></tbody>` }
+  else {
+    const cell = c => { if (!c) return `<td>${_ST_NA}</td>`
+      const v = c.ann, txt = !_stN(v) ? 'n/a' : Math.abs(v) > 300 ? (v > 0 ? '>+300%' : '<-300%') : (v > 0 ? '+' : '') + v.toFixed(0) + '%'
+      const thin = _stN(c.episodes) && c.episodes < 5
+      return `<td title="${_stEsc(`${c.weeks} weeks (${c.years} years) of data from ${c.from}`)}"><span style="font-weight:700;color:${v > 0 ? 'var(--green)' : 'var(--red)'}">${txt}</span>
+        <div class="st-mut">${_stN(c.episodes) ? `up in ${c.episodes_up} of ${c.episodes} episodes${thin ? ' · thin' : ''}` : `${c.years} years`}</div></td>` }
+    at.innerHTML = `<thead><tr><th class="l">Regime</th><th title="Share of weeks since ${_stEsc(A.since || '')}">Share of time</th>${names.map(n => `<th>${_stEsc(n)}</th>`).join('')}</tr></thead><tbody>` +
+      _stArr(A.rows).map(row => { const reg = _stArr(O.regimes).find(x => x.id === row.id) || {}, cur = row.id === r.id
+        return `<tr${cur ? ' style="background:rgba(255,255,255,.035)"' : ''}><td class="st-lbl">${reg.color ? `<i class="st-tone" style="background:${reg.color}"></i>` : ''}${_stEsc(row.label)}${cur ? ' <span class="st-badge st-b-blue">now</span>' : ''}</td>
+          <td>${_stF(row.share_pct, 0, '%')}</td>${names.map(n => cell(_stObj(row.cells)[n])).join('')}</tr>` }).join('') + '</tbody>'
+  }
+  const an = document.getElementById('st-assets-note')
+  if (an) an.textContent = A.note || ''
 }
 
 // ── 1. Regime monitor ───────────────────────────────────────────────────────
@@ -6230,7 +6409,7 @@ function _stRenderCalendar() {
 // ── Footer: sources + stubs ─────────────────────────────────────────────────
 function _stRenderFooter() {
   const el = document.getElementById('st-foot')
-  const names = { absorption: 'Three questions, flags and countries', regime: 'Regime monitor', indicators: 'Indicators', leading: 'Early-warning panel', auctions: 'Auctions', holdings: 'Investor base', fiscal: 'Fiscal', calendar: 'Calendar' }
+  const names = { outlook: 'Regime, scenarios and asset history', absorption: 'Three questions, flags and countries', regime: 'Regime monitor', indicators: 'Indicators', leading: 'Early-warning panel', auctions: 'Auctions', holdings: 'Investor base', fiscal: 'Fiscal', calendar: 'Calendar' }
   let html = `<p style="font-weight:700;color:var(--text);margin-bottom:6px;">Data sources &amp; status</p>`
   _ST_FILES.forEach(f => {
     const d = _ST.d[f]
@@ -6262,6 +6441,7 @@ function _stRenderFooter() {
 
 // ── Public-build init ────────────────────────────────────────────────────────
 loadMacroSection()
+fetch('/api/stress/outlook').then(r => r.ok ? r.json() : null).then(d => { if (d) _stRenderRegimeBar(d) }).catch(() => {})
 fetch('/api/macro/overview').then(r => r.json()).then(d => {
   const latest = (d.indicators || []).reduce((m, x) => (!m || x.latest_ts > m) ? x.latest_ts : m, null)
   const st = document.getElementById('status-text')
