@@ -126,7 +126,7 @@ def main() -> None:
 # A series "stalls" when its newest observation is much older than its own
 # publishing rhythm. Cadence is inferred from the median gap between recent
 # points, so computed series (sofr_iorb, 2s10s, …) are covered too. Limit is
-# ~3 missed releases: daily 14d, weekly ~3w, monthly ~3m, quarterly ~10m,
+# ~3 missed releases: daily 8d, weekly ~3w, monthly ~3m, quarterly ~10m,
 # which absorbs normal publication lag (H.10 FX weekly batches, Z.1 ~8m).
 # Series known to be discontinued upstream are reported but don't alert.
 DISCONTINUED = {"MABMM301CNM189S"}   # OECD China M3 — ends 2018-12
@@ -155,7 +155,7 @@ def check_freshness() -> None:
                 continue
             last = obs[-1]["ts"][:10]
             age = (today - date.fromisoformat(last)).days
-            limit = max(14, round(_cadence_days(obs) * 3.2))
+            limit = max(8, round(_cadence_days(obs) * 3.2))
             stale = age > limit
             out[sid] = {"last": last, "age_days": age, "limit_days": limit, "stale": stale,
                         "status": ("discontinued" if sid in DISCONTINUED else "stale") if stale else "ok"}
@@ -179,12 +179,35 @@ def check_freshness() -> None:
             _dump(f"series/{sid}.json", payloads.build_series(sid))
         report = scan()
 
+    # Stress-tab collectors record each source as ok | error | stub. A source
+    # in "error" means today's fetch failed (stubs are paid/blocked data and
+    # are documented, not alerts).
+    for f in sorted((DATA_DIR / "stress").glob("*.json")):
+        try:
+            payload = json.loads(f.read_text())
+        except ValueError:
+            report[f"stress/{f.stem}"] = {"last": None, "age_days": None, "limit_days": None,
+                                          "stale": True, "status": "error"}
+            continue
+        stack = [payload]
+        while stack:
+            o = stack.pop()
+            if isinstance(o, dict):
+                if o.get("status") == "error" and "name" in o and "as_of" in o:
+                    report[f"stress/{f.stem}: {o['name']}"] = {
+                        "last": o.get("as_of"), "age_days": None, "limit_days": None,
+                        "stale": True, "status": "error", "note": (o.get("note") or "")[:200]}
+                stack.extend(o.values())
+            elif isinstance(o, list):
+                stack.extend(o)
+
     _dump("freshness.json", {"generated": today.isoformat(), "series": report})
-    bad = {sid: r for sid, r in report.items() if r["status"] in ("stale", "empty")}
+    bad = {sid: r for sid, r in report.items() if r["status"] in ("stale", "empty", "error")}
     alert = ROOT / "stale_series.md"
     if bad:
-        lines = ["| Series | Last data | Age (days) | Limit |", "|---|---|---|---|"]
-        lines += [f"| `{sid}` | {r['last'] or '—'} | {r['age_days'] if r['age_days'] is not None else '—'} "
+        lines = ["| Series / source | Problem | Last data | Age (days) | Limit |", "|---|---|---|---|---|"]
+        lines += [f"| `{sid}` | {r['status']}{(': ' + r['note']) if r.get('note') else ''} | {r['last'] or '—'} "
+                  f"| {r['age_days'] if r['age_days'] is not None else '—'} "
                   f"| {r['limit_days'] or '—'} |" for sid, r in sorted(bad.items())]
         alert.write_text("\n".join(lines) + "\n")
         logger.warning("%d series stale after retry: %s", len(bad), sorted(bad))

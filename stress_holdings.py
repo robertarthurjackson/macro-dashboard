@@ -709,7 +709,7 @@ def build_payload(seed: dict) -> dict:
 
     sources = [source(s["name"] + " - " + FETCH_SRC.get(s["name"], ""), s["status"],
                       s.get("as_of"), s.get("note", "")) for s in seed.get("fetch_status", [])]
-    sources.append(source("IMF Sovereign Debt Investor Base (Arslanalp-Tsuda)", "error", None,
+    sources.append(source("IMF Sovereign Debt Investor Base (Arslanalp-Tsuda)", "stub", None,
                           "imf.org blocks automated downloads (HTTP 403) and the dataset is not "
                           "on api.imf.org; national/ECB sources used for every country instead."))
     return {"generated_at": now_iso(), "fetched_at": seed.get("fetched_at"),

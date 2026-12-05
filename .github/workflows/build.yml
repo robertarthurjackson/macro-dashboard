@@ -44,7 +44,15 @@ jobs:
           if [ -f stale_series.md ]; then
             { echo "## Stale series (after automatic retry)"; cat stale_series.md; } >> "$GITHUB_STEP_SUMMARY"
             body="$(printf 'The %s build found series that stopped updating, even after a retry.\n\n' "$(date -u +%F)"; cat stale_series.md; printf '\nRun: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
-            if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+            # Only post when the list of problems changes (no daily repeat emails)
+            hash=$(cut -d"|" -f2 stale_series.md | sha256sum | cut -c1-16)
+            body="$body"$'\n'"<!-- stale-hash:$hash -->"
+            if [ -z "$open" ]; then
+              gh issue create --title "$title" --body "$body"
+            else
+              prev=$(gh issue view "$open" --json body,comments -q '[.body] + [.comments[].body] | map(select(test("stale-hash:"))) | last' | grep -o 'stale-hash:[0-9a-f]*' | cut -d: -f2)
+              [ "$prev" = "$hash" ] || gh issue comment "$open" --body "$body"
+            fi
           elif [ -n "$open" ]; then
             gh issue close "$open" --comment "All series fresh again as of $(date -u +%F). Closing."
           fi

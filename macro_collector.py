@@ -533,14 +533,13 @@ MACRO_SERIES: list[tuple[str, str, str, str, str]] = [
     # updating in 2018-2023, so these come straight from the central banks,
     # in billions of local currency, with the OECD history spliced in front
     # where it predates the central-bank series (see _SPLICE).
-    # China M3 (MABMM301CNM189S) is still the OECD series and ends 2018-12:
-    # no free keyless source for current China M2 was found (NBS is behind a
-    # WAF, the PBoC English tables stop at 2025, IMF MFS does not carry China).
+    # China M3 (MABMM301CNM189S, OECD) ended 2018-12 and was dropped: nothing
+    # used it, and no free keyless source for current China M2 exists (NBS is
+    # behind a WAF, PBoC English tables stop at 2025, IMF MFS omits China).
     ("EZ_M3",            "Euro Area M3 (ECB)",       "Bank Credit",  "€B",  "monthly",
      "ecb:BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E*0.001"),
     ("JP_M3",            "Japan M3 (BoJ)",           "Bank Credit",  "¥B",  "monthly",
      "boj:MD02/MAM1XAM3M3MO*0.1"),
-    ("MABMM301CNM189S",  "China M3 (OECD)",          "Bank Credit",  "Index","monthly"),
     # BoE's UK estimate of the euro-area M3 definition (not UK M4); this is
     # what the OECD series carried.
     ("UK_M3",            "UK M3 (BoE, EMU basis)",   "Bank Credit",  "£B",  "monthly",
@@ -665,7 +664,48 @@ def _fetch_series(entry: tuple, start: str, end: Optional[str] = None) -> list[t
         if entry[0] in _SPLICE:
             rows = _splice_old_history(entry[0], rows, start)
         return rows
-    return fred_client.get_series(src_arg, start_date=start, end_date=end)
+    rows = fred_client.get_series(src_arg, start_date=start, end_date=end)
+    if entry[0] in TAIL_FILL and end is None:
+        rows = _tail_fill(entry[0], rows)
+    return rows
+
+
+# ── Tail fill ───────────────────────────────────────────────────────────────
+# FRED republishes these market prices days to weeks late (H.10 FX weekly,
+# EIA spot ~1w, IMF copper monthly). Keep FRED's long history and extend it
+# past FRED's last date with Yahoo daily closes, scaled so the join is
+# seamless (spot vs futures basis). Each build refetches from scratch, so
+# FRED's official prints replace the filled days as soon as FRED catches up.
+TAIL_FILL = {
+    "DEXJPUS": "JPY=X", "DEXUSEU": "EURUSD=X", "DEXUSUK": "GBPUSD=X",
+    "DEXCHUS": "CNY=X", "DEXSZUS": "CHF=X",
+    "DCOILBRENTEU": "BZ=F", "DCOILWTICO": "CL=F", "DHHNGSP": "NG=F",
+    "PCOPPUSDM": "HG=F",
+}
+
+
+def _tail_fill(sid: str, rows: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    if not rows:
+        return rows
+    last_ts, last_val = rows[-1]
+    look = (date.fromisoformat(last_ts) - timedelta(days=45)).isoformat()
+    yrows = _yf_fetch(TAIL_FILL[sid], look)
+    if not yrows:
+        return rows
+    ymap = dict(yrows)
+    if sid == "PCOPPUSDM":   # monthly average print → anchor to that month's mean
+        month = [v for t, v in yrows if t[:7] == last_ts[:7]]
+        anchor = sum(month) / len(month) if month else None
+    else:
+        anchor = ymap.get(last_ts) or next((v for t, v in reversed(yrows) if t <= last_ts), None)
+    if not anchor:
+        return rows
+    k = last_val / anchor
+    tail = [(t, round(v * k, 4)) for t, v in yrows if t > last_ts]
+    if tail:
+        logger.info("Tail-filled %s with %d %s days after %s (scale %.4f)",
+                    sid, len(tail), TAIL_FILL[sid], last_ts, k)
+    return rows + tail
 
 
 def backfill_macro_all(years: int = 10) -> dict[str, int]:

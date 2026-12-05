@@ -95,19 +95,26 @@ def get_series(
     if end_date:
         params["observation_end"] = end_date
 
-    with _semaphore:
-        try:
-            resp = requests.get(f"{FRED_BASE}/series/observations",
-                                params=params, timeout=_TIMEOUT)
-        except requests.RequestException as exc:
-            logger.warning("FRED get_series %s failed: %s", series_id, exc)
-            return []
-        finally:
-            time.sleep(_INTER_CALL_DELAY)
-
-    if resp.status_code == 429:
-        logger.warning("FRED rate-limited on %s — backing off 30s", series_id)
-        time.sleep(30)
+    # Up to 3 attempts: timeouts, dropped connections, 429 and 5xx are
+    # transient on FRED and used to blank a series until the next day's build.
+    resp = None
+    for attempt in range(3):
+        with _semaphore:
+            try:
+                resp = requests.get(f"{FRED_BASE}/series/observations",
+                                    params=params, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                logger.warning("FRED get_series %s failed (try %d/3): %s", series_id, attempt + 1, exc)
+                resp = None
+            finally:
+                time.sleep(_INTER_CALL_DELAY)
+        if resp is not None and resp.status_code not in (429, 500, 502, 503, 504):
+            break
+        if attempt < 2:
+            wait = 30 if (resp is not None and resp.status_code == 429) else 3 + 5 * attempt
+            logger.warning("FRED %s transient failure — retrying in %ds", series_id, wait)
+            time.sleep(wait)
+    if resp is None:
         return []
     if resp.status_code != 200:
         logger.warning("FRED %s returned HTTP %s: %s",
