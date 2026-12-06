@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-05T22:44:02Z",
+"fetched_at": "2026-12-06T01:14:56Z",
 "snapshots": {
 "2026-11-29": {
 "regime": "squeeze",
@@ -123,6 +123,77 @@
 "liquidity": [
 "contracting",
 "-9.1% YoY"
+],
+"repo": [
+"tightening",
+"27% of days"
+],
+"fed_bs": [
+"flat",
+"+$1 bn"
+],
+"policy": [
+"hikes priced",
+"+0.97 pts"
+]
+}
+},
+"2026-12-06": {
+"regime": "squeeze",
+"flags": {
+"real_10y": "10y TIPS real yield",
+"pd_ust_net": "Primary dealer net UST positions (ex-TIPS)",
+"term_premium_10y": "10y term premium (Kim-Wright)",
+"hf_repo_borrowing": "Hedge fund repo borrowing",
+"sponsored_repo": "FICC sponsored repo volume",
+"discount_window": "Discount window primary credit",
+"bill_sofr": "1m T-bill yield - SOFR (20d mean)",
+"ccc_oas": "ICE BofA US CCC OAS",
+"ccc_hy_ratio": "CCC OAS / HY index OAS",
+"hy_oas": "ICE BofA US HY OAS",
+"tona": "TONA (uncollateralized overnight call rate)",
+"fr_de_10y": "France - Germany 10y spread",
+"em_fx": "EM currencies (CEW ETF), 3m % change",
+"broad_dollar": "Broad trade-weighted dollar, 3m % change",
+"estr_dfr": "\u20acSTR - ECB deposit rate",
+"btc_rel_spx": "BTC vs S&P 500, 3m relative return",
+"euribor_estr": "Euribor 3m - \u20acSTR (monthly avg)"
+},
+"verdicts": {
+"supply": "Very heavy",
+"demand": "Absorbing, at a price",
+"cushion": "Thinning"
+},
+"scenarios": {
+"squeeze": [
+4,
+4,
+"in place"
+],
+"orderly_ease": [
+0,
+4,
+"no sign"
+],
+"quiet_print": [
+3,
+4,
+"developing"
+],
+"big_print": [
+0,
+5,
+"no sign"
+]
+},
+"dials": {
+"real_yield": [
+"rising",
+"2.95%"
+],
+"liquidity": [
+"contracting",
+"-6.2% YoY"
 ],
 "repo": [
 "tightening",
