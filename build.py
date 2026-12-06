@@ -130,6 +130,11 @@ def main() -> None:
 # which absorbs normal publication lag (H.10 FX weekly batches, Z.1 ~8m).
 # Series known to be discontinued upstream are reported but don't alert.
 DISCONTINUED = {"MABMM301CNM189S"}   # OECD China M3 — ends 2018-12
+# Daily data that the publisher releases in weekly batches, so a normal
+# reading can be ~1.5 weeks old (and no market proxy exists to tail-fill).
+LIMIT_OVERRIDE = {
+    "THREEFYTP10": 15,   # NY Fed ACM term premium, weekly batches
+}
 
 
 def _cadence_days(obs: list[dict]) -> float:
@@ -155,7 +160,7 @@ def check_freshness() -> None:
                 continue
             last = obs[-1]["ts"][:10]
             age = (today - date.fromisoformat(last)).days
-            limit = max(8, round(_cadence_days(obs) * 3.2))
+            limit = LIMIT_OVERRIDE.get(sid) or max(8, round(_cadence_days(obs) * 3.2))
             stale = age > limit
             out[sid] = {"last": last, "age_days": age, "limit_days": limit, "stale": stale,
                         "status": ("discontinued" if sid in DISCONTINUED else "stale") if stale else "ok"}
