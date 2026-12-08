@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-08T03:11:13Z",
+"fetched_at": "2026-12-08T22:49:27Z",
 "snapshots": {
 "2026-11-29": {
 "regime": "squeeze",
@@ -221,7 +221,6 @@
 "discount_window": "Discount window primary credit",
 "ccc_oas": "ICE BofA US CCC OAS",
 "hy_oas": "ICE BofA US HY OAS",
-"ccc_hy_ratio": "CCC OAS / HY index OAS",
 "tona": "TONA (uncollateralized overnight call rate)",
 "fr_de_10y": "France - Germany 10y spread",
 "broad_dollar": "Broad trade-weighted dollar, 3m % change",
@@ -260,15 +259,15 @@
 "dials": {
 "real_yield": [
 "rising",
-"2.90%"
+"2.89%"
 ],
 "liquidity": [
 "contracting",
-"-10.8% YoY"
+"-6.8% YoY"
 ],
 "repo": [
 "tightening",
-"28% of days"
+"30% of days"
 ],
 "fed_bs": [
 "flat",
