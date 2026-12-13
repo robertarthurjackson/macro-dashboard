@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-12T04:54:42Z",
+"fetched_at": "2026-12-13T03:22:23Z",
 "records": {
 "US|2026-10-08|912810UW6|30Y": {
 "country": "US",
@@ -22361,58 +22361,6 @@
 "source": "US Treasury FiscalData auctions_query",
 "size_usd": 50995113100
 },
-"US|2024-09-30|912797LR6|13W bill": {
-"country": "US",
-"instrument": "Bill",
-"tenor": "13W bill",
-"tenor_years": 0.25,
-"security": "13-Week Bill (reopening)",
-"id": "912797LR6",
-"date": "2024-09-30",
-"currency": "USD",
-"offered": 79000000000.0,
-"allotted": 83928292400.0,
-"tendered": 219166372400.0,
-"retention": null,
-"btc": 2.71,
-"yield_": 4.615,
-"yield_type": "high investment rate",
-"pre_yield": 4.68,
-"pre_yield_series": "FRED DGS3MO",
-"buyers": {
-"indirect_pct": 63.8,
-"direct_pct": 4.8,
-"dealer_pct": 31.3
-},
-"source": "US Treasury FiscalData auctions_query",
-"size_usd": 83928292400
-},
-"US|2024-09-30|912797MV6|26W bill": {
-"country": "US",
-"instrument": "Bill",
-"tenor": "26W bill",
-"tenor_years": 0.5,
-"security": "26-Week Bill",
-"id": "912797MV6",
-"date": "2024-09-30",
-"currency": "USD",
-"offered": 72000000000.0,
-"allotted": 76491499800.0,
-"tendered": 240916174800.0,
-"retention": null,
-"btc": 3.28,
-"yield_": 4.367,
-"yield_type": "high investment rate",
-"pre_yield": 4.35,
-"pre_yield_series": "FRED DGS6MO",
-"buyers": {
-"indirect_pct": 74.3,
-"direct_pct": 3.3,
-"dealer_pct": 22.4
-},
-"source": "US Treasury FiscalData auctions_query",
-"size_usd": 76491499800
-},
 "CA|2024-10-02|CA135087S471|5Y": {
 "country": "CA",
 "instrument": "Bond",
@@ -30177,29 +30125,6 @@
 },
 "source": "Bank of Canada Valet (AUC_* groups)",
 "size_usd": 3239895000
-},
-"DE|2024-09-30|DE000BU0E162|6M bill": {
-"country": "DE",
-"instrument": "Bill",
-"tenor": "6M bill",
-"tenor_years": 0.542,
-"security": "Bubill 2025-04-16",
-"id": "DE000BU0E162",
-"date": "2024-09-30",
-"currency": "EUR",
-"offered": 2000000000,
-"allotted": 1665000000,
-"tendered": 2475000000,
-"retention": 335000000,
-"btc": 1.486,
-"yield_": 2.887,
-"yield_type": "weighted average yield",
-"pre_yield": null,
-"pre_yield_series": null,
-"auction_tail_bp": null,
-"buyers": null,
-"source": "Deutsche Finanzagentur auction results (emissionshistorie_en.xlsx)",
-"size_usd": 1805026500
 },
 "DE|2024-10-01|DE000BU25034|5Y": {
 "country": "DE",
@@ -46875,29 +46800,6 @@
 "buyers": null,
 "source": "MOF Japan historical auction results (xls)",
 "size_usd": 1557250000
-},
-"JP|2024-09-30|JGB#465|2Y": {
-"country": "JP",
-"instrument": "Note",
-"tenor": "2Y",
-"tenor_years": 2,
-"security": "JGB 2Y #465 0.4% 2026-10-01",
-"id": "JGB#465",
-"date": "2024-09-30",
-"currency": "JPY",
-"offered": 2600000000000,
-"allotted": 1959800000000,
-"tendered": 7476400000000,
-"retention": null,
-"btc": 3.815,
-"yield_": 0.397,
-"yield_type": "highest accepted (lowest price) yield",
-"pre_yield": 0.323,
-"pre_yield_series": "MOF JGB curve 2Y",
-"auction_tail_bp": 0.5,
-"buyers": null,
-"source": "MOF Japan historical auction results (xls)",
-"size_usd": 12207594200
 },
 "JP|2024-10-29|JGB#466|2Y": {
 "country": "JP",
