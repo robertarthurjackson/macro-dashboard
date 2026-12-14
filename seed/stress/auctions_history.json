@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-13T03:22:23Z",
+"fetched_at": "2026-12-14T03:48:07Z",
 "records": {
 "US|2026-10-08|912810UW6|30Y": {
 "country": "US",
@@ -22335,32 +22335,6 @@
 "source": "US Treasury FiscalData auctions_query",
 "size_usd": 64199149000
 },
-"US|2024-10-01|912797MS3|52W bill": {
-"country": "US",
-"instrument": "Bill",
-"tenor": "52W bill",
-"tenor_years": 1.0,
-"security": "52-Week Bill",
-"id": "912797MS3",
-"date": "2024-10-01",
-"currency": "USD",
-"offered": 48000000000.0,
-"allotted": 50995113100.0,
-"tendered": 168640603100.0,
-"retention": null,
-"btc": 3.45,
-"yield_": 3.946,
-"yield_type": "high investment rate",
-"pre_yield": 3.98,
-"pre_yield_series": "FRED DGS1",
-"buyers": {
-"indirect_pct": 57.9,
-"direct_pct": 2.9,
-"dealer_pct": 39.1
-},
-"source": "US Treasury FiscalData auctions_query",
-"size_usd": 50995113100
-},
 "CA|2024-10-02|CA135087S471|5Y": {
 "country": "CA",
 "instrument": "Bond",
@@ -30125,29 +30099,6 @@
 },
 "source": "Bank of Canada Valet (AUC_* groups)",
 "size_usd": 3239895000
-},
-"DE|2024-10-01|DE000BU25034|5Y": {
-"country": "DE",
-"instrument": "Note",
-"tenor": "5Y",
-"tenor_years": 5.0,
-"security": "Bobl 2.50% 2029-10-11",
-"id": "DE000BU25034",
-"date": "2024-10-01",
-"currency": "EUR",
-"offered": 4000000000,
-"allotted": 3300680000,
-"tendered": 6162000000,
-"retention": 699320000,
-"btc": 1.867,
-"yield_": 1.9,
-"yield_type": "weighted average yield",
-"pre_yield": 1.93,
-"pre_yield_series": "Bundesbank Svensson R05XX (5Y)",
-"auction_tail_bp": null,
-"buyers": null,
-"source": "Deutsche Finanzagentur auction results (emissionshistorie_en.xlsx)",
-"size_usd": 3578267188
 },
 "DE|2024-10-02|DE000BU2Z031|10Y": {
 "country": "DE",
