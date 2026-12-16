@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-16T06:17:57Z",
+"fetched_at": "2026-12-16T22:29:12Z",
 "records": {
 "US|2026-10-08|912810UW6|30Y": {
 "country": "US",
@@ -55565,6 +55565,59 @@
 "buyers": null,
 "source": "MOF Japan auction result page",
 "size_usd": 8219663640
+},
+"US|2026-12-16|912797XS1|17W bill": {
+"country": "US",
+"instrument": "Bill",
+"tenor": "17W bill",
+"tenor_years": 0.327,
+"security": "17-Week Bill",
+"id": "912797XS1",
+"date": "2026-12-16",
+"currency": "USD",
+"offered": 75000000000.0,
+"allotted": 81163524400.0,
+"tendered": 241650753700.0,
+"retention": null,
+"btc": 3.14,
+"yield_": 4.49,
+"yield_type": "high investment rate",
+"pre_yield": 4.39,
+"pre_yield_series": "FRED DGS3MO",
+"buyers": {
+"indirect_pct": 64.2,
+"direct_pct": 5.1,
+"dealer_pct": 30.7
+},
+"source": "US Treasury FiscalData auctions_query",
+"size_usd": 81163524400
+},
+"CA|2026-12-16|CA135087V509|2Y": {
+"country": "CA",
+"instrument": "Bond",
+"tenor": "2Y",
+"tenor_years": 2.0,
+"security": "Canada 3.250% 2029-02-01",
+"id": "CA135087V509",
+"date": "2026-12-16",
+"currency": "CAD",
+"offered": 5500000000,
+"allotted": 5500000000,
+"tendered": 13532700000,
+"retention": null,
+"btc": 2.46,
+"yield_": 3.154,
+"yield_type": "average yield",
+"pre_yield": 3.13,
+"pre_yield_series": "BoC Valet BD.CDN.2YR.DQ.YLD",
+"auction_tail_bp": 0.22,
+"buyers": {
+"dealer_pct": 66.61,
+"customer_pct": 33.39,
+"foreign_pct": 12.89
+},
+"source": "Bank of Canada Valet (AUC_* groups)",
+"size_usd": 3828748000
 }
 }
 }
