@@ -453,8 +453,11 @@ MACRO_SERIES: list[tuple[str, str, str, str, str]] = [
     ("IORB",     "IORB",                    "US Rates",    "%",   "daily"),
     ("DFF",      "Fed Funds",               "US Rates",    "%",   "daily"),
     ("DGS3MO",   "3M T-Bill",               "US Rates",    "%",   "daily"),
+    ("DGS1",     "1Y UST",                  "US Rates",    "%",   "daily"),
     ("DGS2",     "2Y UST",                  "US Rates",    "%",   "daily"),
+    ("DGS3",     "3Y UST",                  "US Rates",    "%",   "daily"),
     ("DGS5",     "5Y UST",                  "US Rates",    "%",   "daily"),
+    ("DGS7",     "7Y UST",                  "US Rates",    "%",   "daily"),
     ("DGS10",    "10Y UST",                 "US Rates",    "%",   "daily"),
     ("DGS30",    "30Y UST",                 "US Rates",    "%",   "daily"),
 
@@ -473,7 +476,7 @@ MACRO_SERIES: list[tuple[str, str, str, str, str]] = [
     ("DEXJPUS",  "USDJPY",                  "FX & Dollar", "FX",  "daily"),
     ("DEXUSEU",  "EURUSD",                  "FX & Dollar", "FX",  "daily"),
     ("DEXUSUK",  "GBPUSD",                  "FX & Dollar", "FX",  "daily"),
-    ("DEXCHUS",  "USDCNH",                  "FX & Dollar", "FX",  "daily"),
+    ("DEXCHUS",  "USDCNY (onshore, H.10)",                  "FX & Dollar", "FX",  "daily"),
     ("DEXSZUS",  "USDCHF",                  "FX & Dollar", "FX",  "daily"),
 
     # Commodities & Vol
@@ -494,6 +497,12 @@ MACRO_SERIES: list[tuple[str, str, str, str, str]] = [
     ("WALCL",    "Fed Balance Sheet",       "Money & Credit","$M", "weekly"),
     ("WDTGAL",   "TGA",                     "Money & Credit","$M", "weekly"),
     ("WRESBAL",  "Bank Reserves",           "Money & Credit","$M", "weekly"),
+    # Howell Fed Liquidity inputs (H.4.1): RB credit - TGA - reverse repos - currency (+ deferred-asset add-back)
+    ("WRESCRT",  "Reserve Bank Credit",     "Money & Credit","$M", "weekly"),
+    ("WTREGEN",  "TGA (week avg)",          "Money & Credit","$M", "weekly"),
+    ("WLRRAL",   "Reverse Repos (all)",     "Money & Credit","$M", "weekly"),
+    ("WCURCIR",  "Currency in Circulation", "Money & Credit","$M", "weekly"),
+    ("RESPPLLOPNWW", "Fed Deferred Asset (op. losses)", "Money & Credit","$M", "weekly"),
     ("RRPONTSYD","RRP Usage",               "Money & Credit","$B", "daily"),
     ("RPONTSYD", "SRF Usage",               "Money & Credit","$B", "daily"),
     ("BAMLH0A0HYM2", "HY Credit Spread",    "Money & Credit","%",  "daily"),
@@ -520,7 +529,7 @@ MACRO_SERIES: list[tuple[str, str, str, str, str]] = [
     # ── Liquidity Framework additions (Phase 1) ───────────────────────────────
 
     # Central Bank Liquidity — additional CB balance sheets (§4.1)
-    ("ECBASSETSW",       "ECB Total Assets",          "CB Liquidity", "$M",  "weekly"),
+    ("ECBASSETSW",       "ECB Total Assets (gross, EUR mn despite FRED unit label)", "CB Liquidity", "EUR mn",  "weekly"),
     ("JPNASSETS",        "BoJ Total Assets",          "CB Liquidity", "$M",  "monthly"),
     # Note: BoE (BOENABASSETSW) and PBoC (CHCBBSNAV) do not exist on FRED —
     # deferred to Opus for replacement ticker research.
@@ -557,7 +566,7 @@ MACRO_SERIES: list[tuple[str, str, str, str, str]] = [
     # appears to be GSE misc liabilities (~$98B) rather than total credit-market
     # liabilities; ASTDSL (Agency+GSE-backed debt securities outstanding) is a
     # better proxy for GSE balance sheet exposure (~$66T notional, all sectors).
-    ("ASTDSL",           "Agency/GSE-Backed Debt Secs","Shadow Banking","$M","quarterly"),
+    ("ASTDSL",           "All-Sector Debt Securities (ASTDSL; not liquidity)","Shadow Banking","$M","quarterly"),
 
     # ── Liquidity Framework additions (Phase 2) ───────────────────────────────
 
@@ -594,7 +603,7 @@ MACRO_SERIES: list[tuple[str, str, str, str, str]] = [
     ("RBUSBIS",          "Real Broad Dollar Index",   "Cross-Border",  "Index","monthly"),
 
     # Quality Overlays (§4.4)
-    ("THREEFYTP10",      "Term Premium 10Y (ACM)",    "Quality Overlays","%", "daily"),
+    ("THREEFYTP10",      "Term Premium 10Y (Kim-Wright)",    "Quality Overlays","%", "daily"),
 
     # Liquidity Overlays — price overlays for the composite chart (§4.5)
     ("BTC-USD",  "Bitcoin",                           "Commodities & Vol", "USD","daily","yf:BTC-USD"),
@@ -784,8 +793,8 @@ def get_computed_series(name: str, days: Optional[int] = None) -> list[dict]:
         return _yoy_change("PCEPILFE", days)
     if name == "core_cpi_yoy":
         return _yoy_change("CPILFENS", days)
-    if name == "walcl_13w":
-        return _trailing_change("WALCL", days, target=91, lo=84, hi=98, annualize=True)
+    if name == "walcl_13w":   # id kept for the frontend; now Fed LIQUIDITY (Howell), not the gross balance sheet
+        return _trailing_change("FED_LIQ", days, target=91, lo=84, hi=98, annualize=True)
     if name == "gld_flow_4w":
         return _trailing_change("GLD_TONNES", days, target=28, lo=24, hi=35)
     if name == "ibit_flow_4w":
@@ -932,7 +941,7 @@ def _walcl_accel(days: Optional[int]) -> list[dict]:
     minus the same measure ~13 weeks ago, in percentage points. Positive and
     rising = the throttle hand is actively opening, not just open.
     """
-    base = _trailing_change("WALCL", None, target=91, lo=84, hi=98, annualize=True)
+    base = _trailing_change("FED_LIQ", None, target=91, lo=84, hi=98, annualize=True)
     from datetime import date as _date
     out: list[dict] = []
     for i, r in enumerate(base):
@@ -1059,13 +1068,34 @@ def _policy_gap(days: Optional[int]) -> list[dict]:
     return out
 
 
+def fed_liquidity_rows(release_lag_days: int = 1) -> list[dict]:
+    """Howell Fed Liquidity ($M) = WRESCRT - WTREGEN - WLRRAL - WCURCIR - RESPPLLOPNWW (deferred asset is
+    negative, so subtracting it adds the losses back). Stamped at the H.4.1 release date (Wed ref + 1 day),
+    so nothing is visible before it was published. ON RRP is a drain here (inside WLRRAL), never added."""
+    from datetime import date as _date
+    ser = {sid: {r["ts"]: r["value"] for r in db.get_macro_series(sid)}
+           for sid in ("WRESCRT", "WTREGEN", "WLRRAL", "WCURCIR")}
+    loss = sorted((r["ts"], r["value"]) for r in db.get_macro_series("RESPPLLOPNWW"))
+    out, k, last_loss = [], 0, 0.0
+    for ts in sorted(ser["WRESCRT"]):
+        if not all(ts in ser[x] for x in ("WTREGEN", "WLRRAL", "WCURCIR")):
+            continue
+        while k < len(loss) and loss[k][0] <= ts:
+            last_loss = loss[k][1]
+            k += 1
+        v = ser["WRESCRT"][ts] - ser["WTREGEN"][ts] - ser["WLRRAL"][ts] - ser["WCURCIR"][ts] - last_loss
+        rel = (_date.fromisoformat(ts) + timedelta(days=release_lag_days)).isoformat()
+        out.append({"ts": rel, "value": v})
+    return out
+
+
 def _trailing_change(series_id: str, days: Optional[int], target: int,
                      lo: int, hi: int, annualize: bool = False) -> list[dict]:
     """Trailing percent change over ~`target` days (prior obs closest to target
     within [lo, hi] days back), optionally annualized. Powers the Debasement
     Watch series: WALCL 13-week annualized growth and 4-week ETF share flows.
     """
-    rows = db.get_macro_series(series_id)
+    rows = fed_liquidity_rows() if series_id == "FED_LIQ" else db.get_macro_series(series_id)
     if len(rows) < 2:
         return []
     from datetime import date as _date

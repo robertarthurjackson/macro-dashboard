@@ -38,8 +38,11 @@ FOMC_MEETINGS: list[str] = [
 # 3M (0.25Y) is excluded from the forward curve output because its short
 # duration distorts the bootstrapped 1Y-forward and 5Y-forward calculations.
 _TENOR_MAP: dict[str, float] = {
+    "DGS1":  1.0,
     "DGS2":  2.0,
+    "DGS3":  3.0,
     "DGS5":  5.0,
+    "DGS7":  7.0,
     "DGS10": 10.0,
     "DGS30": 30.0,
 }
@@ -126,48 +129,34 @@ def compute_forward_treasury_curves(as_of_date: Optional[str] = None) -> dict:
         row = db.get_latest_macro_value("DGS10")
         as_of_date = row["ts"] if row else "unknown"
 
-    required = ["DGS2", "DGS5", "DGS10", "DGS30"]
-    missing = [s for s in required if s not in yields]
+    required = ["DGS1", "DGS2", "DGS3", "DGS5", "DGS7", "DGS10", "DGS30"]
+    missing = [x for x in required if x not in yields]
     if missing:
         raise ValueError(f"Missing DGS data for: {missing}")
+    y = yields
+
+    def interp(t, t0, y0, t1, y1):
+        return y0 + (y1 - y0) * (t - t0) / (t1 - t0)
 
     # Spot curve: percent as-reported by FRED
-    spot: dict[int, float] = {
-        2:  yields["DGS2"],
-        5:  yields["DGS5"],
-        10: yields["DGS10"],
-        30: yields["DGS30"],
+    spot: dict[int, float] = {2: y["DGS2"], 5: y["DGS5"], 10: y["DGS10"], 30: y["DGS30"]}
+
+    # N-year rate starting in 1 year = forward between year 1 (DGS1) and year 1+N.
+    # Needs spot(3y)=DGS3, spot(6y)=interp(DGS5, DGS7), spot(11y)=interp(DGS10, DGS30); 31y is off the curve.
+    fwd_1y: dict[int, Optional[float]] = {
+        2:  _implied_forward(y["DGS3"], 3.0, y["DGS1"], 1.0),
+        5:  _implied_forward(interp(6, 5, y["DGS5"], 7, y["DGS7"]), 6.0, y["DGS1"], 1.0),
+        10: _implied_forward(interp(11, 10, y["DGS10"], 30, y["DGS30"]), 11.0, y["DGS1"], 1.0),
+        30: None,
     }
-
-    # 1Y-forward curve using DGS2 as the 1Y anchor:
-    #   fwd_{1,N} = implied forward from year-1 to year-(1+N)
-    # For the 2Y tenor: 2Y-forward starting in 1Y → use spot(3Y).
-    # We don't have DGS3; we interpolate between DGS2 and DGS5:
-    #   spot(3Y) ≈ (2/3)*DGS2 + (1/3)*DGS5  (linear interpolation)
-    r1 = yields["DGS2"] / 100.0
-
-    # Interpolated spot(3Y) for the 1Y-forward 2Y computation
-    spot_3y = (yields["DGS2"] * (2 / 3) + yields["DGS5"] * (1 / 3))
-
-    fwd_1y: dict[int, float] = {
-        2:  _implied_forward(spot_3y,        3.0,  yields["DGS2"],  1.0),  # fwd(1y->3y) => 2Y rate in 1Y
-        5:  _implied_forward(yields["DGS5"], 5.0,  yields["DGS2"],  1.0),  # approximate: DGS6→DGS5 anchor
-        10: _implied_forward(yields["DGS10"],10.0, yields["DGS2"],  1.0),
-        30: _implied_forward(yields["DGS30"],30.0, yields["DGS2"],  1.0),
+    # N-year rate starting in 5 years = forward between year 5 (DGS5) and year 5+N.
+    # spot(7y)=DGS7, spot(10y)=DGS10, spot(15y)=interp(DGS10, DGS30); 35y is off the curve.
+    fwd_5y: dict[int, Optional[float]] = {
+        2:  _implied_forward(y["DGS7"], 7.0, y["DGS5"], 5.0),
+        5:  _implied_forward(y["DGS10"], 10.0, y["DGS5"], 5.0),
+        10: _implied_forward(interp(15, 10, y["DGS10"], 30, y["DGS30"]), 15.0, y["DGS5"], 5.0),
+        30: None,
     }
-
-    # 5Y-forward curve using DGS5 as the 5Y anchor:
-    fwd_5y: dict[int, float] = {
-        2:  _implied_forward(yields["DGS5"], 5.0,  yields["DGS2"],  2.0),  # DGS5 as 5Y proxy for (5+2)→5Y
-        5:  _implied_forward(yields["DGS10"],10.0, yields["DGS5"],  5.0),  # fwd(5y->10y) => 5Y rate in 5Y
-        10: _implied_forward(yields["DGS30"],30.0, yields["DGS5"],  5.0),  # fwd(5y->30y) => rate from yr5 to yr30; approximated as 10Y-fwd in 5Y
-        30: _implied_forward(yields["DGS30"],30.0, yields["DGS5"],  5.0),  # same for 30Y tenor slot
-    }
-    # For the 5Y-forward 2Y: (DGS5 embeds years 1-5, DGS2 embeds years 1-2)
-    # Better: fwd(2y->5y) gives the 3Y rate in 2Y, not 2Y in 5Y.
-    # Use DGS5 as proxy for the (5+2)-year spot. Linear interp for 7Y:
-    spot_7y = yields["DGS5"] + (yields["DGS10"] - yields["DGS5"]) * (2.0 / 5.0)
-    fwd_5y[2] = _implied_forward(spot_7y, 7.0, yields["DGS5"], 5.0)
 
     return {
         "as_of": as_of_date,

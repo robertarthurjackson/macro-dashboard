@@ -3017,7 +3017,7 @@ async function loadMacroCharts() {
     {sid:'M2SL', name:'M2 Money Supply'},
   ]
   const debase = [
-    {sid:'walcl_13w',   name:'Fed BS Growth (13W ann. %)'},
+    {sid:'walcl_13w',   name:'Fed Liquidity Growth (13W ann. %)'},
     {sid:'WALCL',       name:'Fed Balance Sheet'},
     {sid:'GLD_TONNES',  name:'Gold in GLD Trust (tonnes)'},
     {sid:'gld_flow_4w', name:'GLD Flow (4W Δ tonnes %)'},
@@ -3032,7 +3032,7 @@ async function loadMacroCharts() {
     {sid:'pce_yoy',      name:'Core PCE (YoY %)'},
   ]
   const velocity = [
-    {sid:'walcl_accel', name:'Fed BS Acceleration (13W Δ of 13W growth, pp)'},
+    {sid:'walcl_accel', name:'Fed Liquidity Acceleration (13W Δ of 13W growth, pp)'},
   ]
   const fiscal = [
     {sid:'true_ie_gross',    name:'True Interest Expense — Gross (% tax receipts)'},
@@ -3046,7 +3046,7 @@ async function loadMacroCharts() {
     {sid:'DEXJPUS',  name:'USDJPY'},
     {sid:'DEXUSEU',  name:'EURUSD'},
     {sid:'DEXUSUK',  name:'GBPUSD'},
-    {sid:'DEXCHUS',  name:'USDCNH'},
+    {sid:'DEXCHUS',  name:'USDCNY (onshore)'},
     {sid:'DEXSZUS',  name:'USDCHF'},
   ]
   const cmdty = [
@@ -5048,9 +5048,9 @@ async function _loadLiqSubIndexGrid() {
   if (!grid) return
 
   const subItems = [
-    { name: 'cb',      label: 'Central Bank (~30%)',    color: _LIQ_COLOR.cb,      desc: 'Fed + ECB + BoJ' },
-    { name: 'private', label: 'Private Sector (~50%)',  color: _LIQ_COLOR.private,  desc: 'M2 + credit + shadow + Z.1' },
-    { name: 'xborder', label: 'Cross-Border (~20%)',    color: _LIQ_COLOR.xborder,  desc: 'BIS LBS + TIC' },
+    { name: 'cb',      label: 'Central-Bank Liquidity (USD)', color: _LIQ_COLOR.cb,      desc: 'Fed Liquidity (net of TGA, RRP, currency) + ECB + BoJ + PBoC + BoE, daily FX' },
+    { name: 'private', label: 'Private Credit Block',         color: _LIQ_COLOR.private,  desc: 'MMF + commercial paper + SRF + OFR repo outstanding (no M2, no debt stocks)' },
+    { name: 'xborder', label: 'Debt / Liquidity Ratio',       color: _LIQ_COLOR.xborder,  desc: 'Z.1 debt ÷ Global Liquidity proxy: the burden liquidity must refinance' },
   ]
 
   // Build placeholder cards
@@ -5071,10 +5071,11 @@ async function _loadLiqSubIndexGrid() {
       const r = await fetch(`/api/liquidity/sub-index/${item.name}?days=${_liqHeadlineRange}`)
       if (!r.ok) return
       const d = await r.json()
-      const val = d.latest_value_b
+      const isRatio = item.name === 'xborder'
+      const val = isRatio ? d.latest_ratio : d.latest_value_b
       const valEl = document.getElementById(`liq-si-val-${item.name}`)
-      if (valEl) valEl.textContent = val != null ? '$' + val.toFixed(0) + 'B' : '—'
-      _renderLiqSimpleChart(`liq-si-chart-${item.name}`, d.series || [], item.color, `__liq_${item.name}__`, '$B')
+      if (valEl) valEl.textContent = val != null ? (isRatio ? val.toFixed(2) + 'x' : '$' + val.toFixed(0) + 'B') : '—'
+      _renderLiqSimpleChart(`liq-si-chart-${item.name}`, d.series || [], item.color, `__liq_${item.name}__`, isRatio ? 'x' : '$B')
     } catch (e) {
       console.warn(`sub-index ${item.name} failed`, e)
     }

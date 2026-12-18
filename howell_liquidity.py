@@ -751,7 +751,11 @@ def history() -> list[dict]:
         rows.append({"date": d2s(d), "gli": _r(G["headline"][0][i], 2), "gli_fed": _r(G["fed"][0][i], 2),
                      "gli_cb": _r(G["cb"][0][i], 2), "gli_smb": _r(G["smb"][0][i], 2), "gli_s": _r(gs[i], 2),
                      "phase": ph[i], "fed_liq_bn": _r(C["fed_w"][i], 1), "gl_proxy_bn": _r(C["gl"][i], 0),
-                     "risk": ("on" if ph[i] in rs["on"] else "off") if ph[i] else None})
+                     "risk": ("on" if ph[i] in rs["on"] else "off") if ph[i] else None,
+                     "cb_usd_bn": _r(C["cb"][i], 1), "cb_cfx_bn": _r(C["cfx"][i], 1),
+                     "ust_bn": _r(C["ust"][i], 0), "smb_bn": _r(C["smb"][i], 0),
+                     "multiplier": _r(C["mult"][i], 4), "move_63d": _r(C["movea"][i], 1),
+                     **{"leg_" + nm: _r(v[i], 1) for nm, v in C["leg_usd"].items()}})
     mlib.write_json(HIST_PATH, {"params": {"blend_g3": blend, "dead_band": band, "source": psrc},
                                 "point_in_time": True, "rows": rows})
     return rows
