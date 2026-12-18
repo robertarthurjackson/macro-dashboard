@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-18T17:14:19Z",
+"fetched_at": "2026-12-18T23:13:16Z",
 "snapshots": {
 "2026-11-29": {
 "regime": "squeeze",
@@ -850,8 +850,8 @@
 "real_10y": "10y TIPS real yield",
 "term_premium_10y": "10y term premium (Kim-Wright)",
 "pd_ust_net": "Primary dealer net UST positions (ex-TIPS)",
-"bill_sofr": "1m T-bill yield - SOFR (20d mean)",
 "sponsored_repo": "FICC sponsored repo volume",
+"bill_sofr": "1m T-bill yield - SOFR (20d mean)",
 "discount_window": "Discount window primary credit",
 "hf_repo_borrowing": "Hedge fund repo borrowing",
 "ccc_oas": "ICE BofA US CCC OAS",
@@ -892,24 +892,24 @@
 },
 "dials": {
 "real_yield": [
-"flat",
-"2.81%"
+"rising",
+"2.86%"
 ],
 "liquidity": [
 "contracting",
-"-7.0% YoY"
+"-3.4% YoY"
 ],
 "repo": [
 "tightening",
 "37% of days"
 ],
 "fed_bs": [
-"flat",
-"+$3 bn"
+"shrinking",
+"-$30 bn"
 ],
 "policy": [
 "hikes priced",
-"+0.57 pts"
+"+0.67 pts"
 ]
 }
 }
