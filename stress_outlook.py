@@ -102,7 +102,16 @@ def fetch_inputs(sources: list) -> pd.DataFrame:
     grab("real_yield", lambda: fred_series("DFII10", START), "FRED DFII10 (10y real yield)")
     grab("dgs2", lambda: fred_series("DGS2", START), "FRED DGS2")
     grab("dff", lambda: fred_series("DFF", START), "FRED DFF (effective fed funds)")
-    grab("walcl", lambda: fred_series("WALCL", START) / 1000, "FRED WALCL (Fed balance sheet)")
+    def fed_liq():
+        # Howell: Reserve Bank credit - TGA - reverse repos - currency (+ deferred-asset add-back), $bn.
+        # Not WALCL: the gross balance sheet is not what reaches markets. Dated at the H.4.1 release (Wed + 1d).
+        parts = {k: fred_series(k, START) for k in ("WRESCRT", "WTREGEN", "WLRRAL", "WCURCIR")}
+        loss = fred_series("RESPPLLOPNWW", START).reindex(parts["WRESCRT"].index, method="ffill").fillna(0.0)
+        s = (parts["WRESCRT"] - parts["WTREGEN"] - parts["WLRRAL"] - parts["WCURCIR"] - loss).dropna() / 1000
+        s.index = s.index + pd.Timedelta(days=1)
+        return s
+
+    grab("walcl", fed_liq, "FRED Fed Liquidity (WRESCRT-WTREGEN-WLRRAL-WCURCIR)")
     try:
         cpi_m = fred_series("CPIAUCSL", "2001-01-01")
         cpi_yoy = (cpi_m / cpi_m.shift(12) - 1).mul(100).dropna()

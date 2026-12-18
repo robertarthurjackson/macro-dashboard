@@ -419,6 +419,15 @@ LT, FC, MF, SF, CS, PI = ("liquidity_tightening", "funding_crisis", "market_func
                           "sovereign_fiscal", "credit_stress", "policy_intervention")
 
 
+def fed_liquidity_bn() -> pd.Series:
+    """Howell Fed Liquidity in $bn, dated at the H.4.1 release (Wed + 1 day)."""
+    parts = {k: fred(k) for k in ("WRESCRT", "WTREGEN", "WLRRAL", "WCURCIR")}
+    loss = fred("RESPPLLOPNWW").reindex(parts["WRESCRT"].index, method="ffill").fillna(0.0)
+    s = (parts["WRESCRT"] - parts["WTREGEN"] - parts["WLRRAL"] - parts["WCURCIR"] - loss).dropna() / 1000.0
+    s.index = s.index + pd.Timedelta(days=1)
+    return s
+
+
 def _bn(sid, div=1000.0):
     return lambda: fred(sid) / div
 
@@ -664,11 +673,13 @@ CATALOG: list[dict] = [
          direction=1, units="%", source="FRED T10YIE", frequency="daily", fetch=lambda: fred("T10YIE")),
     dict(id="fwd_5y5y", label="5y5y forward inflation", group="macro", regimes=[SF],
          direction=1, units="%", source="FRED T5YIFR", frequency="daily", fetch=lambda: fred("T5YIFR")),
-    dict(id="fed_bs_13w", label="Fed balance sheet, 13w change", group="macro",
-         regimes=[LT, PI], direction=-1, units="$bn", source="FRED WALCL", frequency="weekly",
+    dict(id="fed_bs_13w", label="Fed Liquidity (Howell), 13w change", group="macro",
+         regimes=[LT, PI], direction=-1, units="$bn", source="FRED WRESCRT-WTREGEN-WLRRAL-WCURCIR",
+         frequency="weekly",
          fetch=lambda: (lambda s: (s - s.reindex(s.index - pd.Timedelta(days=91), method="ffill")
-                                   .set_axis(s.index)).dropna())(fred("WALCL") / 1000.0),
-         note="Negative = QT (liquidity drain). Large positive spikes flag policy intervention "
+                                   .set_axis(s.index)).dropna())(fed_liquidity_bn()),
+         note="Reserve Bank credit less TGA, reverse repos and currency (Howell's definition), not the gross "
+              "balance sheet. Negative = liquidity drain. Large positive spikes flag policy intervention "
               "(read with direction reversed for policy_intervention)."),
 
     # Leverage
