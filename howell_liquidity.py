@@ -212,6 +212,27 @@ def _pboc_reserve_money():
     return s
 
 
+def _boe_reserve_money():
+    """BoE monetary base (notes + reserve balances) via DBnomics IMF/IFS M.GB.14____XDC, GBP mn.
+    The BoE's own IADB endpoint has no confirmed weekly reserve-balance code; IFS is monthly and
+    currently ends mid-2025, so this leg is flagged stale (held flat, FX re-marked daily)."""
+    url = "https://api.db.nomics.world/v22/series/IMF/IFS/M.GB.14____XDC?observations=1"
+    b = mlib.cached("dbn_imf_ifs_gb_reserve_money.json", url, 72, timeout=60)
+    doc = json.loads(b)["series"]["docs"][0]
+    lag = rule("HW-RELEASE-LAGS")["pboc_days"]
+    pairs = []
+    for p, v in zip(doc["period"], doc["value"]):
+        try:
+            y, m = p.split("-")
+            pairs.append((dt.date(int(y), int(m), 1), float(v)))
+        except Exception:  # noqa: BLE001
+            pass
+    s = Series(pairs, avail=lambda d: _month_end(d) + dt.timedelta(days=lag), name="BOE_RM")
+    _register("BOE_RM", s, "DBnomics IMF/IFS M.GB.14____XDC (reserve money)", 31, f"month-end +{lag}d",
+              file_key="dbn_imf_ifs_gb_reserve_money.json", unit="GBP mn")
+    return s
+
+
 def _debt_to_penny():
     url = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny"
            "?fields=record_date,debt_held_public_amt&filter=record_date:gte:2003-01-01&page[size]=10000")
@@ -270,6 +291,7 @@ def _load_all():
         futs = [ex.submit(_fred_one, sid) for sid in FRED_SPECS]
         f_ecb = ex.submit(_safe, _ecb_ilm)
         f_pb = ex.submit(_safe, _pboc_reserve_money)
+        f_boe = ex.submit(_safe, _boe_reserve_money)
         f_dtp = ex.submit(_safe, _debt_to_penny)
         f_mv = ex.submit(_safe, _move)
         for f in futs:
@@ -277,6 +299,7 @@ def _load_all():
             S[sid] = s
         S["ECB_MB"] = f_ecb.result()
         S["PBOC_RM"] = f_pb.result()
+        S["BOE_RM"] = f_boe.result()
         S["DTP"] = f_dtp.result()
         mv = f_mv.result()
         S["MOVE"], S["_move_src"] = mv if mv else (None, "fallback realised 10y vol")
@@ -441,10 +464,14 @@ def _core():
     if S["PBOC_RM"] is not None and len(S["PBOC_RM"]):
         legs.append(("PBoC", S["PBOC_RM"], 1e-3, lambda x, f: x / f["DEXCHUS"], "net",
                      "DBnomics IMF/IFS reserve money"))
+    if S.get("BOE_RM") is not None and len(S["BOE_RM"]):
+        legs.append(("BoE", S["BOE_RM"], 1e-3, lambda x, f: x * f["DEXUSUK"], "net",
+                     "DBnomics IMF/IFS reserve money (GBP)"))
 
     leg_stale = {"ECB": INPUTS.get("ECB_MB" if legs[0][4] == "net" else "ECBASSETSW", {}).get("stale", True),
                  "BoJ": INPUTS.get("JPNASSETS", {}).get("stale", True),
-                 "PBoC": INPUTS.get("PBOC_RM", {}).get("stale", True)}
+                 "PBoC": INPUTS.get("PBOC_RM", {}).get("stale", True),
+                 "BoE": INPUTS.get("BOE_RM", {}).get("stale", True)}
 
     # MOVE (or realised vol fallback) daily series
     mv = S["MOVE"]
@@ -757,11 +784,12 @@ def compute() -> dict:
         ref = s.asof_ref(TODAY)
         loc = s.asof(TODAY)
         legs_out[name] = {"usd_bn": _r(C["leg_usd"][name][i], 1), "local": _r(loc * fac if loc else None, 1),
-                          "local_unit": {"ECB": "EUR bn", "BoJ": "JPY bn", "PBoC": "CNY bn"}[name],
+                          "local_unit": {"ECB": "EUR bn", "BoJ": "JPY bn", "PBoC": "CNY bn", "BoE": "GBP bn"}[name],
                           "as_of": d2s(ref) if ref else None, "source": src, "stale": C["leg_stale"].get(name),
                           "kind": kind}
-    legs_out["BoE"] = {"usd_bn": None, "local": None, "as_of": None, "source": "BoE IADB not wired (bot-hostile CSV endpoint)",
-                       "stale": True, "kind": "missing"}
+    if "BoE" not in legs_out:
+        legs_out["BoE"] = {"usd_bn": None, "local": None, "as_of": None, "source": "BoE reserve money unavailable",
+                           "stale": True, "kind": "missing"}
     for nm, lg in legs_out.items():
         if lg["stale"] and lg["kind"] != "missing":
             notes.append(f"{nm} leg STALE (as_of {lg['as_of']}): held at last local value, FX re-mark only; "
@@ -852,7 +880,7 @@ def compute() -> dict:
             "FED_LIQ uses week-average WRESCRT/WTREGEN/WCURCIR (FRED has no Wednesday-level Reserve Bank Credit) "
             "with Wednesday-level WLRRAL and RESPPLLOPNWW, exactly as the audit's check; compared with WRESBAL (week avg).",
             "Nowcast signs: -ΔTGA, -ΔON RRP, +Δrepo(SRF) since the H.4.1 Wednesday; WLRRAL foreign pool held constant.",
-            "BoJ leg is gross total assets (JPNASSETS); BoE missing; PBoC reserve money from IMF IFS ends mid-2025 (stale).",
+            "BoJ leg is gross total assets (JPNASSETS); BoE reserve money (IFS) ends mid-2025 (stale); PBoC reserve money from IMF IFS ends mid-2025 (stale).",
             "UST collateral = debt held by the public (includes non-marketable) x exp(-6*(DGS10-DGS10_2019)/100).",
         ],
         "runtime_s": round(time.time() - t0, 1),
