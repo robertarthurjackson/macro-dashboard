@@ -24,7 +24,7 @@ Top level:
   markov       {status, series, note, prob_high_now, regime_high_mean,
                 regime_low_mean, history: [[date, prob], ...], runtime_s}
   upcoming_stress_events [{date, end_date, label, severity, type, country}]
-  levels       {calm: [0, 55], ...}
+  levels       {calm: [0, 66], ...}
   method       {rule_name: plain-text rule}
 
 All rules are documented in METHOD below.  Every step is wrapped so a failure
@@ -58,7 +58,11 @@ ALL_REGIMES = {"normal": "Normal"} | STRESS_REGIMES
 
 # level thresholds on the 0-100 score (score = weighted mean of stress-direction
 # percentiles, so ~50 is a "typical" environment)
-LEVELS = [("calm", 0, 55), ("elevated", 55, 65), ("high", 65, 75), ("extreme", 75, 101)]
+# Recalibrated 2026-12-18 on research/backtest.json (980 weekly points, 2008-2026, point-in-time): the old cut at 55
+# put the top regime at "elevated" or worse in 83% of weeks. These cuts are the pooled 80th / 90th / 95th
+# percentiles of all six regime scores (66.2, 74.3, 81.0), so each regime is elevated or worse about 20% of the time.
+# The "dominant regime" call needs the HIGH cut (74), which the top-of-six score reaches in about a third of weeks.
+LEVELS = [("calm", 0, 66), ("elevated", 66, 74), ("high", 74, 81), ("extreme", 81, 101)]
 NORMAL_LEVELS = [("weak", 0, 35), ("moderate", 35, 50), ("strong", 50, 101)]
 
 W_BASE = 1.0
@@ -103,7 +107,8 @@ METHOD = {
         "Fed balance sheet 13w change (fed_bs_13w) is a liquidity_tightening member with "
         "direction -1 (shrinking = tighter). Inside policy_intervention its direction is "
         "reversed: rapid balance-sheet expansion = intervention, so the raw pct_full is used."),
-    "levels": "Level labels: calm < 55 <= elevated < 65 <= high < 75 <= extreme.",
+    "levels": ("Level labels: calm < 66 <= elevated < 74 <= high < 81 <= extreme. Cuts are the 80th/90th/95th "
+               "percentiles of all regime scores in the 2008-2026 point-in-time backtest; the old 55 cut fired in 83% of weeks."),
     "breadth": (
         "Breadth = members currently in their stress zone / ok members (both counts shown). "
         "For facilities, a non-turn-driven first_use also counts as in-zone."),
@@ -721,7 +726,7 @@ def build_regime(indicators: dict | None = None, calendar: dict | None = None) -
     normal_row["trend"] = normal_row["trend_1w"] if normal_row["trend_1w"] != "flat" else normal_row["trend_1m"]
 
     top = max(STRESS_REGIMES, key=lambda k: scores[k] or 0)
-    dom = top if (scores[top] or 0) >= LEVELS[1][1] else "normal"
+    dom = top if (scores[top] or 0) >= LEVELS[2][1] else "normal"
 
     try:
         moves = _what_moved(inds, today)
