@@ -1,0 +1,57 @@
+{
+ "captured": "2026-12-18",
+ "source": "live site liq_headline_all.json before rebuild",
+ "current_regime": "Contraction",
+ "current_yoy": -6.96,
+ "readings": [
+  {
+   "date": "2026-07-31",
+   "yoy_pct_of_z": 17.66,
+   "zscore_0_100": 46.91,
+   "smoothed_z": 1.1588,
+   "implied_label": "Expansion"
+  },
+  {
+   "date": "2026-08-31",
+   "yoy_pct_of_z": 16.54,
+   "zscore_0_100": 45.36,
+   "smoothed_z": 1.1041,
+   "implied_label": "Expansion"
+  },
+  {
+   "date": "2026-09-30",
+   "yoy_pct_of_z": 7.88,
+   "zscore_0_100": 43.46,
+   "smoothed_z": 1.0459,
+   "implied_label": "Expansion"
+  },
+  {
+   "date": "2026-10-30",
+   "yoy_pct_of_z": 0.26,
+   "zscore_0_100": 41.07,
+   "smoothed_z": 0.9824,
+   "implied_label": "Late-Cycle/Inflection"
+  },
+  {
+   "date": "2026-11-30",
+   "yoy_pct_of_z": -1.52,
+   "zscore_0_100": 38.69,
+   "smoothed_z": 0.9263,
+   "implied_label": "Late-Cycle/Inflection"
+  },
+  {
+   "date": "2026-12-11",
+   "yoy_pct_of_z": -5.01,
+   "zscore_0_100": 37.7,
+   "smoothed_z": 0.9053,
+   "implied_label": "Contraction"
+  },
+  {
+   "date": "2026-12-18",
+   "yoy_pct_of_z": -6.96,
+   "zscore_0_100": 37.06,
+   "smoothed_z": 0.8922,
+   "implied_label": "Contraction"
+  }
+ ]
+}
