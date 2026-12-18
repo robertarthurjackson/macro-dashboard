@@ -7,6 +7,7 @@ from typing import Optional
 import database as db
 import forward_curves as _fc
 import liquidity as _liq
+import howell_liquidity as _hw
 import macro_collector
 
 
@@ -145,20 +146,58 @@ def build_fwd_fedfunds() -> dict:
 
 # ── liquidity (ported from api.py) ────────────────────────────────────────────
 
+def _hw_weekly(days: int) -> list[dict]:
+    rows = _hw.history()
+    if days and rows:
+        cut = (date.fromisoformat(rows[-1]["date"]) - timedelta(days=days)).isoformat()
+        rows = [r for r in rows if r["date"] >= cut]
+    return rows
+
+
 def build_liq_headline(days: int) -> dict:
-    composite_raw = _liq.compute_global_liquidity_composite()
-    smoothed_raw = _liq.compute_global_liquidity_smoothed()
-    yoy_raw = _liq.compute_cycle_yoy(smoothed_raw)
-    zscore_raw = _liq.compute_cycle_zscore(smoothed_raw)
-    regime = _liq.classify_regime(smoothed_raw)
-    current_yoy = yoy_raw[-1][1] if yoy_raw else None
+    """Howell-style headline. All series come from howell_liquidity (point-in-time, weekly Friday grid
+    plus a daily nowcast point). 'zscore' keeps its frontend key but is the GLI 0-100 index
+    (mean 50, sd 20 of detrended liquidity growth); 'yoy' is the YoY % of the USD GL proxy level;
+    'regime' is one of Howell's four phases (Rebound/Calm/Speculation/Turbulence)."""
+    full = _hw.history()
+    by = {r["date"]: i for i, r in enumerate(full)}
+    yoy_full = []
+    for i, r in enumerate(full):
+        if i >= 52 and r.get("gl_proxy_bn") and full[i - 52].get("gl_proxy_bn"):
+            yoy_full.append({"ts": r["date"], "value": round(100 * (r["gl_proxy_bn"] / full[i - 52]["gl_proxy_bn"] - 1), 2)})
+    rows = _hw_weekly(days)
+    cut = rows[0]["date"] if rows else "0000"
+    ob = lambda key: [{"ts": r["date"], "value": r[key]} for r in rows if r.get(key) is not None]  # noqa: E731
+    comp = _hw.compute()
+    ph = comp["phase"]
+    phases = [{"ts": r["date"], "phase": r["phase"]} for r in rows if r.get("phase")]
+    try:
+        import howell_validate
+        validation = howell_validate.run()
+    except Exception as exc:  # noqa: BLE001
+        validation = {"error": str(exc)}
+    cur_yoy = yoy_full[-1]["value"] if yoy_full else None
     return {
-        "composite": _liq_to_obs(_liq_filter_days(composite_raw, days)),
-        "smoothed":  _liq_to_obs(_liq_filter_days(smoothed_raw, days)),
-        "yoy":       _liq_to_obs(_liq_filter_days(yoy_raw, days)),
-        "zscore":    _liq_to_obs(_liq_filter_days(zscore_raw, days)),
-        "regime":    regime,
-        "current_yoy": round(current_yoy, 2) if current_yoy is not None else None,
+        "composite": ob("gli"),
+        "smoothed":  ob("gli_s"),
+        "yoy":       [o for o in yoy_full if o["ts"] >= cut],
+        "zscore":    ob("gli"),
+        "fed_liq":   ob("fed_liq_bn"),
+        "gl_proxy_bn": ob("gl_proxy_bn"),
+        "phase_history": phases,
+        "regime": ph["name"],
+        "phase": ph,
+        "current_yoy": cur_yoy,
+        "gli": comp["gli"],
+        "fed_liquidity": comp["fed_liq"],
+        "move": comp["move"],
+        "cycle_clock": comp["cycle_clock"],
+        "stale_inputs": comp.get("stale_inputs"),
+        "validation": validation,
+        "method": ("Howell-style proxy: Fed Liquidity (WRESCRT-TGA-RRP-currency) + ECB/BoJ/PBoC/BoE in USD "
+                   "+ UST collateral, x a MOVE-driven multiplier; momentum normalised to GLI 0-100. "
+                   "Every input enters from its release date. Phase = GLI level vs 50 and 13-week direction. "
+                   "Tracking against Howell's published numbers is in 'validation'."),
         "btc":  _macro_obs("BTC-USD", days),
         "spx":  _macro_obs("SPX", days),
         "gold": _macro_obs("GOLD", days),
