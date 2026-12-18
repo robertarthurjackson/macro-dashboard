@@ -1,0 +1,44 @@
+{
+ "level_usd_vs_gl_usd_trn": {
+  "corr": 0.863,
+  "n": 178
+ },
+ "gli_vs_gli_index": {
+  "corr": 0.731,
+  "n": 5
+ },
+ "yoy_vs_yoy_pct": {
+  "corr": 0.443,
+  "n": 92
+ },
+ "g3m_vs_g3m_ann_pct": {
+  "corr": 0.557,
+  "n": 122
+ },
+ "phase_agreement": {
+  "pct": 27.8,
+  "n": 18
+ },
+ "direction_agreement": {
+  "pct": 62.1,
+  "n": 140
+ },
+ "leadlag_gli": {
+  "best_shift_weeks": 9,
+  "corr": 0.982,
+  "n": 5,
+  "note": "positive = published series is matched by our value k weeks EARLIER (we lead); negative = we lag"
+ },
+ "leadlag_g3m": {
+  "best_shift_weeks": 2,
+  "corr": 0.566,
+  "n": 122,
+  "note": "positive = published series is matched by our value k weeks EARLIER (we lead); negative = we lag"
+ },
+ "leadlag_yoy": {
+  "best_shift_weeks": -2,
+  "corr": 0.483,
+  "n": 91,
+  "note": "positive = published series is matched by our value k weeks EARLIER (we lead); negative = we lag"
+ }
+}

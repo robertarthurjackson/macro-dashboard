@@ -11,8 +11,8 @@ Actions. No backend server.
 signposts (real 10Y, breakevens, 5y5y) · debasement watch (GLD tonnes-in-trust,
 IBIT BTC-in-trust, Fed balance-sheet throttle) · velocity board (z-scored
 1W/1M moves) · fiscal (Gromen true-interest-expense, rollover ratchet) ·
-r-star & policy gap · global liquidity composite (Howell-style) with
-BTC/SPX/gold overlays.
+r-star & policy gap · global liquidity (Howell method: Fed Liquidity, central-bank
+legs, MOVE-driven multiplier, GLI 0-100 and four phases) with BTC/SPX/gold overlays.
 
 ## Setup (one-time)
 
@@ -55,3 +55,16 @@ cd site && python3 -m http.server 8080   # http://localhost:8080
   (accumulating since 2026-08-28).
 - October 2025 CPI was never published (government shutdown), so the October
   2026 CPI YoY point is skipped by design rather than mis-computed.
+
+## Liquidity model (rebuilt 2026-12-18 to follow Howell / Capital Wars)
+
+- `howell_liquidity.py` (+ `howell_mlib.py`): weekly point-in-time engine. Fed Liquidity = WRESCRT - TGA - reverse repos
+  - currency (+ deferred-asset add-back); ECB/BoJ/PBoC/BoE monetary bases at spot FX; UST collateral at market value;
+  MOVE-driven multiplier (flat at 95); GLI 0-100 (mean 50, SD 20); phases Rebound / Calm / Speculation / Turbulence.
+  Every input enters from its release date. Cache and fallbacks live in `seed/howell_cache/`.
+- `howell_validate.py` reports tracking against Howell's published figures (`seed/howell_published.csv`);
+  last run in `research/howell_tracking_2026-12-18.json`. This is a proxy: levels correlate (~0.86), YoY only ~0.44, phase labels
+  agree about 28-45% of the time on small samples. It is not a replication of his index.
+- `liquidity.py`: side blocks only (private credit block, debt/liquidity ratio, BIS display, offshore spread).
+- Known gaps: PBoC and BoE legs use IMF/IFS monthly reserve money that ends mid-2025 (stale, held flat).
+- Pre-rebuild readings: `research/liquidity_before_2026-12-18.json`.
