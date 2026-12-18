@@ -6,8 +6,12 @@ The only unauthenticated data path is the full XLSX file (~8 MB) at:
 
 Phase 2 (2026-06-18): openpyxl approved (Opus decision 7). XLSX path is now active.
 
-Gross repo outstanding = DVP overnight total (REPO-DVP_OV_TOT-P)
-                       + Triparty total volume (REPO-TRI_TV_TOT-P)
+Repo outstanding = DVP total volume (REPO-DVP_TV_TOT-P, all tenors)
+                 + GCF total volume (REPO-GCF_TV_TOT-P)
+                 + Triparty total volume (REPO-TRI_TV_TOT-P)
+OFR publishes no separate stock series; "total volume" (TV) is the amount of repo on the books
+on the day, all tenors. The earlier build used the DVP *overnight* volume (OV), which leaves out
+term repo and drops GCF.
 Values are in USD; we convert to billions. Coverage starts 2018-05-07 for
 the combined series; earlier dates have partial segments only.
 
@@ -45,7 +49,8 @@ _semaphore = threading.Semaphore(1)
 #   REPO-TRI_TV_TOT-P: Triparty total volume, preliminary (USD)
 # Gross outstanding = DVP_OV_TOT + TRI_TV_TOT, converted to billions.
 # Both columns confirmed from header inspection on 2026-06-18.
-_DVP_COL = "REPO-DVP_OV_TOT-P"   # col idx 15
+_DVP_COL = "REPO-DVP_TV_TOT-P"
+_GCF_COL = "REPO-GCF_TV_TOT-P"
 _TRI_COL = "REPO-TRI_TV_TOT-P"   # col idx 121
 
 
@@ -103,7 +108,7 @@ def _parse_xlsx(start_date: Optional[str] = None) -> list[tuple[str, float]]:
         return []
 
     ws = wb["repo"]
-    dvp_idx = tri_idx = None
+    dvp_idx = tri_idx = gcf_idx = None
     header_found = False
     out: list[tuple[str, float]] = []
 
@@ -116,6 +121,8 @@ def _parse_xlsx(start_date: Optional[str] = None) -> list[tuple[str, float]]:
                         dvp_idx = j
                     elif h == _TRI_COL:
                         tri_idx = j
+                    elif h == _GCF_COL:
+                        gcf_idx = j
                 if dvp_idx is None or tri_idx is None:
                     logger.warning(
                         "OFR XLSX: expected columns %s and %s not found in header",
@@ -136,8 +143,9 @@ def _parse_xlsx(start_date: Optional[str] = None) -> list[tuple[str, float]]:
         tri_raw = row[tri_idx] if tri_idx < len(row) else None
         if dvp_raw is None or tri_raw is None:
             continue
+        gcf_raw = row[gcf_idx] if gcf_idx is not None and gcf_idx < len(row) else None
         try:
-            gross_b = (float(dvp_raw) + float(tri_raw)) / 1e9
+            gross_b = (float(dvp_raw) + float(tri_raw) + float(gcf_raw or 0.0)) / 1e9
         except (TypeError, ValueError):
             continue
         if gross_b != gross_b:  # NaN guard
@@ -151,9 +159,9 @@ def get_repo_total_outstanding(
     start_date: Optional[str] = None,
     refresh: bool = False,
 ) -> list[tuple[str, float]]:
-    """Return daily gross repo outstanding (USD billions) from OFR STFM.
+    """Return daily repo outstanding (USD billions) from OFR STFM.
 
-    Gross = DVP overnight outstanding + Triparty total volume.
+    Total = DVP total volume + GCF total volume + Triparty total volume (all tenors).
     Coverage begins 2018-05-07 where both legs are available.
 
     Downloads and caches the XLSX if not cached or if refresh=True.

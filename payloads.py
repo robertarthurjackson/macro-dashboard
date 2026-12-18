@@ -57,7 +57,7 @@ COMPUTED_META = [
     ("true_ie_net",    "True Interest Exp (net payroll, % receipts)", "Fiscal", "%"),
     ("interest_pct_rev","Interest / Tax Receipts","Fiscal",            "%"),
     ("avg_debt_rate",  "Avg Rate on Federal Debt","Fiscal",            "%"),
-    ("walcl_13w",      "Fed BS Growth (13W ann.)","Debasement Watch",  "%"),
+    ("walcl_13w",      "Fed Liquidity Growth (13W ann.)","Debasement Watch",  "%"),
     ("gld_flow_4w",    "GLD Flow (4W Δ tonnes)",  "Debasement Watch",  "%"),
     ("ibit_flow_4w",   "IBIT Flow (4W Δ BTC)",    "Debasement Watch",  "%"),
 ]
@@ -205,39 +205,65 @@ def build_liq_headline(days: int) -> dict:
 
 
 def build_liq_subindex(name: str, days: int) -> dict:
+    """Sub-panels of the Liquidity tab.
+    cb      : central-bank liquidity in USD (Fed LIQUIDITY + ECB + BoJ + PBoC + BoE monetary bases, daily FX)
+    private  : private credit block (MMF + CP + SRF + OFR repo outstanding); diagnostic, not in the GL proxy
+    xborder  : kept as the file/key name for the frontend; now the DEBT / LIQUIDITY panel (BIS claims are
+               display-only inside 'components'). TIC was dropped (stale since Dec 2025)."""
+    rows = _hw_weekly(days)
     if name == "cb":
-        series = _liq.compute_cb_liquidity()
-        ids = ["WALCL", "ECBASSETSW", "JPNASSETS"]
-        components = {sid: _macro_obs(sid, days) for sid in ids}
-        component_names = {"WALCL": "Fed Balance Sheet (WALCL)",
-                           "ECBASSETSW": "ECB Assets (EUR→USD)",
-                           "JPNASSETS": "BoJ Assets (JPY→USD)"}
-        weight = 0.30
+        series = [(r["date"], r["cb_usd_bn"]) for r in rows if r.get("cb_usd_bn") is not None]
+        legs = {"Fed Liquidity": "fed_liq_bn", "ECB": "leg_ECB", "BoJ": "leg_BoJ", "PBoC": "leg_PBoC", "BoE": "leg_BoE"}
+        components = {lbl: [{"ts": r["date"], "value": r[k]} for r in rows if r.get(k) is not None]
+                      for lbl, k in legs.items()}
+        component_names = {"Fed Liquidity": "Fed Liquidity (RB credit - TGA - RRP - currency)",
+                           "ECB": "ECB monetary base (EUR to USD)", "BoJ": "BoJ assets (JPY to USD)",
+                           "PBoC": "PBoC reserve money (CNY to USD; IFS, stale)",
+                           "BoE": "BoE reserve money (GBP to USD; IFS, stale)"}
+        weight = None
     elif name == "private":
-        series = _liq.compute_private_liquidity()
-        ids = ["M2SL", "TOTLL", "MMMFFAQ027S", "COMPOUT", "RRPONTSYD",
-               "RPONTSYD", "BOGZ1FL892090005Q"]
+        s = _liq.compute_private_liquidity()
+        series = _liq_filter_days(s, days)
+        s_all = s
+        ids = ["MMMFFAQ027S", "COMPOUT", "RPONTSYD"]
         components = {sid: _macro_obs(sid, days) for sid in ids}
-        component_names = {"M2SL": "M2 Money Supply", "TOTLL": "Total Bank Loans",
-                           "MMMFFAQ027S": "MMF Total Assets", "COMPOUT": "Commercial Paper",
-                           "RRPONTSYD": "RRP Usage", "RPONTSYD": "SRF Usage",
-                           "BOGZ1FL892090005Q": "Z.1 All-Sector Credit"}
-        weight = 0.50
+        component_names = {"MMMFFAQ027S": "MMF Total Assets (Z.1, lagged)", "COMPOUT": "Commercial Paper",
+                           "RPONTSYD": "SRF Usage (a Fed source of funds)"}
+        weight = None
+        latest_val = s_all[-1][1] if s_all else None
+        return {"name": name, "weight": weight, "series": _liq_to_obs(series),
+                "latest_value_b": round(latest_val, 1) if latest_val is not None else None,
+                "components": components, "component_names": component_names,
+                "note": "Private credit block: MMF + CP + SRF + OFR repo outstanding. No M2, debt stocks or RRP."}
     else:
-        series = _liq.compute_xborder_liquidity()
-        components = {}
-        component_names = {"TIC": "Foreign UST Holdings (TIC)",
-                           "BIS": "BIS LBS Cross-Border Claims"}
-        weight = 0.20
-    filtered = _liq_filter_days(series, days)
+        full = _hw.history()
+        gl = {r["date"]: r["gl_proxy_bn"] for r in full if r.get("gl_proxy_bn")}
+        ratio = _liq.compute_debt_liquidity_ratio(gl)
+        z = _liq.compute_debt_liquidity_z(ratio)
+        series = _liq_filter_days(ratio, days)
+        latest_val = ratio[-1][1] if ratio else None
+        bis = _liq_filter_days(_safe_xborder(), days)
+        return {"name": name, "weight": None, "series": _liq_to_obs(series),
+                "latest_value_b": None, "latest_ratio": latest_val,
+                "components": {"debt_liquidity_z": _liq_to_obs(_liq_filter_days(z, days)),
+                               "BIS": _liq_to_obs(bis)},
+                "component_names": {"debt_liquidity_z": "Debt/liquidity 5y z-score",
+                                    "BIS": "BIS LBS USD claims (display only, 120-day lag)"},
+                "note": ("Z.1 debt / GL proxy. Howell's 2x / 2.2x / 1.8x levels do not transfer to this smaller proxy; "
+                         "read the z-score. Above 0 = more debt per unit of liquidity (stress-prone).")}
+    filtered = _liq_filter_days(series, days) if name != "cb" else series
     latest_val = series[-1][1] if series else None
-    return {
-        "name": name, "weight": weight,
-        "series": _liq_to_obs(filtered),
-        "latest_value_b": round(latest_val, 1) if latest_val is not None else None,
-        "components": components,
-        "component_names": component_names,
-    }
+    return {"name": name, "weight": weight,
+            "series": _liq_to_obs(filtered),
+            "latest_value_b": round(latest_val, 1) if latest_val is not None else None,
+            "components": components, "component_names": component_names}
+
+
+def _safe_xborder():
+    try:
+        return _liq.compute_xborder_liquidity()
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def build_liq_quality(days: int) -> dict:
@@ -249,7 +275,7 @@ def build_liq_quality(days: int) -> dict:
     dxy = _macro_obs("DXY", days)
     offshore = _liq_to_obs(_liq_filter_days(_liq.compute_offshore_spread(), days))
     return {"series": {
-        "term_premium":    {"data": term_premium, "label": "Term Premium (10Y ACM)", "units": "%", "latest": _latest(term_premium)},
+        "term_premium":    {"data": term_premium, "label": "Term Premium (10Y Kim-Wright, FRED THREEFYTP10)", "units": "%", "latest": _latest(term_premium)},
         "dxy":             {"data": dxy, "label": "DXY", "units": "Index", "latest": _latest(dxy)},
         "move":            {"data": move, "label": "MOVE Index", "units": "Index", "latest": _latest(move)},
         "hy_oas":          {"data": hy_oas, "label": "HY OAS (ICE BofA)", "units": "%", "latest": _latest(hy_oas)},
