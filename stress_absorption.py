@@ -836,6 +836,23 @@ def build_flags(ctx: dict) -> list:
 
 # ── countries ───────────────────────────────────────────────────────────────
 
+def _change_over_days(hist: list, days: int):
+    """Change in bp over ~`days` calendar days, from [date, value] points of any frequency.
+    (hist[-64] assumed daily data; on monthly history it reached about 5 years back.)
+    Returns None when the history does not reach back that far or the nearest point is >35% off the target."""
+    from datetime import date as _d, timedelta as _td
+    pts = [(p[0], p[1]) for p in hist if p and p[1] is not None]
+    if len(pts) < 2:
+        return None
+    last_d = _d.fromisoformat(str(pts[-1][0])[:10])
+    target = last_d - _td(days=days)
+    best = min(pts[:-1], key=lambda p: abs((_d.fromisoformat(str(p[0])[:10]) - target).days))
+    gap = (last_d - _d.fromisoformat(str(best[0])[:10])).days
+    if abs(gap - days) > 0.35 * days:
+        return None
+    return round((pts[-1][1] - best[1]) * 100)
+
+
 def build_countries(ctx: dict, scores: dict) -> list:
     fiscal, hold = ctx["fiscal"], ctx["holdings"]
     comp = {c.get("country"): c for c in hold.get("comparison") or []}
@@ -844,7 +861,7 @@ def build_countries(ctx: dict, scores: dict) -> list:
         c = (fiscal.get("countries") or {}).get(cc) or {}
         y = c.get("yield_10y") or {}
         hist = [p for p in y.get("history") or [] if p and p[1] is not None]
-        chg3 = round((hist[-1][1] - hist[-64][1]) * 100) if len(hist) > 64 else None
+        chg3 = _change_over_days(hist, 91)
         debt, dfc = (c.get("debt_gdp") or {}).get("value"), (c.get("deficit_gdp") or {}).get("value")
         net_i = (c.get("interest_net_gdp") or {}).get("value")
         g = (ctx["growth"].get(cc) or {}).get("nominal")

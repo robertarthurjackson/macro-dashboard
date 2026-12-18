@@ -33,23 +33,33 @@ CB_MEETINGS = {
     ("US", "Fed", "FOMC decision", "high", "federalreserve.gov FOMC calendar"): [
         "2026-01-28", "2026-03-18*", "2026-04-29", "2026-06-17*", "2026-07-29",
         "2026-09-16*", "2026-10-28", "2026-12-09*",
+        # 2027 per federalreserve.gov (Oct 26-27 is a strategy-only meeting with no policy decision; omitted)
         "2027-01-27", "2027-03-17*", "2027-04-28", "2027-06-09*", "2027-07-28",
-        "2027-09-22*", "2027-11-03", "2027-12-15*"],
+        "2027-09-15*", "2027-11-17*"],
     ("EA", "ECB", "ECB monetary policy decision", "high", "ecb.europa.eu meeting calendar"): [
         "2026-02-05", "2026-03-19", "2026-04-30", "2026-06-11", "2026-07-23",
-        "2026-09-10", "2026-10-29", "2026-12-17"],
+        "2026-09-10", "2026-10-29", "2026-12-17",
+        "2027-02-04", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-22",
+        "2027-09-09", "2027-10-28", "2027-12-16"],
     ("CA", "BoC", "Bank of Canada rate announcement", "med", "bankofcanada.ca schedule"): [
         "2026-01-28", "2026-03-18", "2026-04-29", "2026-06-10", "2026-07-15",
-        "2026-09-02", "2026-10-28", "2026-12-09"],
+        "2026-09-02", "2026-10-28", "2026-12-09",
+        "2027-01-27", "2027-03-03", "2027-04-28", "2027-06-02", "2027-07-21",
+        "2027-09-08", "2027-10-27", "2027-12-08"],
     ("JP", "BoJ", "BoJ monetary policy meeting (decision)", "high", "boj.or.jp MPM schedule"): [
         "2026-01-23", "2026-03-19", "2026-04-28", "2026-06-16", "2026-07-31",
-        "2026-09-18", "2026-10-30", "2026-12-18"],
+        "2026-09-18", "2026-10-30", "2026-12-18",
+        "2027-01-22", "2027-03-18", "2027-04-28", "2027-06-11", "2027-07-22",
+        "2027-09-22", "2027-10-29", "2027-12-17"],
     ("UK", "BoE", "BoE MPC announcement", "med", "bankofengland.co.uk MPC dates"): [
         "2026-02-05", "2026-03-19", "2026-04-30", "2026-06-18", "2026-07-30",
-        "2026-09-17", "2026-11-05", "2026-12-17"],
+        "2026-09-17", "2026-11-05", "2026-12-17",
+        "2027-02-04", "2027-03-18", "2027-04-29", "2027-06-17", "2027-07-29",
+        "2027-09-16", "2027-11-04", "2027-12-16"],
 }
-CB_TENTATIVE_FROM = {"Fed": "2027-01-01", "ECB": "2027-01-01", "BoC": "2027-01-01",
-                     "BoJ": "2027-01-01", "BoE": "2027-01-01"}
+# All five banks have published their full 2027 calendars (checked 2026-12-18): nothing is tentative before 2028.
+CB_TENTATIVE_FROM = {"Fed": "2028-01-01", "ECB": "2028-01-01", "BoC": "2028-01-01",
+                     "BoJ": "2028-01-01", "BoE": "2028-01-01"}
 
 # Treasury quarterly refunding: (date, label, tentative)
 REFUNDING = [
@@ -247,12 +257,17 @@ def auction_weeks(start: date, end: date) -> tuple[list, list, dict]:
         past = [w for w in rt if w < this_week]
         med_t = statistics.median([rt[w] for w in past]) if len(past) >= 3 else None
         med_c = statistics.median([rc[w] for w in past if rc[w] > 0]) if len([w for w in past if rc[w] > 0]) >= 3 else None
+        upcoming_dates = [d for d in (_rec_date(r) for r in upcoming if isinstance(r, dict)) if d]
+        last_upcoming = max(upcoming_dates) if upcoming_dates else date.today()
         weeks, events = [], []
         for w in sorted(ut):
             row = {"week_start": w.isoformat(), "total_usd_bn": round(ut[w] / 1e9, 1),
                    "coupon_usd_bn": round(uc[w] / 1e9, 1), "n_auctions": un[w],
                    "baseline_total_usd_bn": round(med_t / 1e9, 1) if med_t else None,
                    "baseline_coupon_usd_bn": round(med_c / 1e9, 1) if med_c else None}
+            # A week is partial when the announced list ends before that week's Friday, or when some of its
+            # auction sizes could not be imputed. (This key was never set, so row["partial"] raised KeyError.)
+            row["partial"] = bool(w + timedelta(days=4) > last_upcoming or missing.get(w))
 
             rt_ratio = ut[w] / med_t if med_t else None
             rc_ratio = uc[w] / med_c if med_c and uc[w] else None
