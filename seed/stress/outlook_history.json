@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-24T18:10:14Z",
+"fetched_at": "2026-12-25T18:07:26Z",
 "snapshots": {
 "2026-11-29": {
 "regime": "squeeze",
@@ -1258,6 +1258,78 @@
 }
 },
 "2026-12-24": {
+"regime": "squeeze",
+"flags": {
+"real_10y": "10y TIPS real yield",
+"term_premium_10y": "10y term premium (Kim-Wright)",
+"pd_ust_net": "Primary dealer net UST positions (ex-TIPS)",
+"cftc_lev_net": "CFTC leveraged-fund UST futures net (10y-equiv)",
+"sponsored_repo": "FICC sponsored repo volume",
+"bill_sofr": "1m T-bill yield - SOFR (20d mean)",
+"discount_window": "Discount window primary credit",
+"hf_repo_borrowing": "Hedge fund repo borrowing",
+"sofr_iorb": "SOFR - IORB",
+"ccc_oas": "ICE BofA US CCC OAS",
+"hy_oas": "ICE BofA US HY OAS",
+"tona": "TONA (uncollateralized overnight call rate)",
+"corra_target": "CORRA - BoC policy rate",
+"fr_de_10y": "France - Germany 10y spread",
+"broad_dollar": "Broad trade-weighted dollar, 3m % change",
+"estr_dfr": "\u20acSTR - ECB deposit rate",
+"btc_rel_spx": "BTC vs S&P 500, 3m relative return",
+"euribor_estr": "Euribor 3m - \u20acSTR (monthly avg)"
+},
+"verdicts": {
+"supply": "Very heavy",
+"demand": "Absorbing, at a price",
+"cushion": "Thinning"
+},
+"scenarios": {
+"squeeze": [
+4,
+4,
+"in place"
+],
+"orderly_ease": [
+1,
+4,
+"early signs"
+],
+"quiet_print": [
+2,
+4,
+"developing"
+],
+"big_print": [
+0,
+5,
+"no sign"
+]
+},
+"dials": {
+"real_yield": [
+"flat",
+"2.86%"
+],
+"liquidity": [
+"contracting",
+"-3.3% YoY"
+],
+"repo": [
+"tightening",
+"40% of days"
+],
+"fed_bs": [
+"shrinking",
+"-$30 bn"
+],
+"policy": [
+"hikes priced",
+"+0.71 pts"
+]
+}
+},
+"2026-12-25": {
 "regime": "squeeze",
 "flags": {
 "real_10y": "10y TIPS real yield",
