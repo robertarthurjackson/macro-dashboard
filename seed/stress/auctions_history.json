@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-26T17:13:57Z",
+"fetched_at": "2026-12-27T17:45:46Z",
 "records": {
 "US|2026-10-08|912810UW6|30Y": {
 "country": "US",
@@ -29675,29 +29675,6 @@
 },
 "source": "Bank of Canada Valet (AUC_* groups)",
 "size_usd": 3190454200
-},
-"DE|2024-10-14|DE000BU0E220|12M bill": {
-"country": "DE",
-"instrument": "Bill",
-"tenor": "12M bill",
-"tenor_years": 1.002,
-"security": "Bubill 2025-10-15",
-"id": "DE000BU0E220",
-"date": "2024-10-14",
-"currency": "EUR",
-"offered": 3000000000,
-"allotted": 2020000000,
-"tendered": 3115000000,
-"retention": 980000000,
-"btc": 1.542,
-"yield_": 2.574,
-"yield_type": "weighted average yield",
-"pre_yield": 2.51,
-"pre_yield_series": "Bundesbank Svensson R01XX (1Y)",
-"auction_tail_bp": null,
-"buyers": null,
-"source": "Deutsche Finanzagentur auction results (emissionshistorie_en.xlsx)",
-"size_usd": 2159986000
 },
 "DE|2024-10-16|DE0001102481|30Y": {
 "country": "DE",
