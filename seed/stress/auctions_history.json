@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-30T18:56:27Z",
+"fetched_at": "2026-12-31T19:05:40Z",
 "records": {
 "US|2026-10-08|912810UW6|30Y": {
 "country": "US",
@@ -48751,29 +48751,6 @@
 "source": "MOF Japan historical auction results (xls)",
 "size_usd": 22845493120
 },
-"JP|2024-10-18|TB#1264|3M bill": {
-"country": "JP",
-"instrument": "Bill",
-"tenor": "3M bill",
-"tenor_years": 0.25,
-"security": "T-Bill #1264 2025-01-27",
-"id": "TB#1264",
-"date": "2024-10-18",
-"currency": "JPY",
-"offered": 4299950000000,
-"allotted": 3360050000000,
-"tendered": 10541100000000,
-"retention": null,
-"btc": 3.137,
-"yield_": 0.0026,
-"yield_type": "yield at average price",
-"pre_yield": null,
-"pre_yield_series": null,
-"auction_tail_bp": 0.48,
-"buyers": null,
-"source": "MOF Japan historical auction results (xls)",
-"size_usd": 20761748950
-},
 "JP|2024-10-25|TB#1265|3M bill": {
 "country": "JP",
 "instrument": "Bill",
@@ -55344,7 +55321,7 @@
 "btc": 3.15,
 "yield_": 4.558,
 "yield_type": "high investment rate",
-"pre_yield": 4.5,
+"pre_yield": 4.47,
 "pre_yield_series": "FRED DGS3MO",
 "buyers": {
 "indirect_pct": 52.8,
@@ -55353,6 +55330,58 @@
 },
 "source": "US Treasury FiscalData auctions_query",
 "size_usd": 81495102000
+},
+"US|2026-12-31|912797WS2|4W bill": {
+"country": "US",
+"instrument": "Bill",
+"tenor": "4W bill",
+"tenor_years": 0.077,
+"security": "4-Week Bill (reopening)",
+"id": "912797WS2",
+"date": "2026-12-31",
+"currency": "USD",
+"offered": 90000000000.0,
+"allotted": 97793387400.0,
+"tendered": 277001875900.0,
+"retention": null,
+"btc": 2.99,
+"yield_": 4.252,
+"yield_type": "high investment rate",
+"pre_yield": 4.34,
+"pre_yield_series": "FRED DGS1MO",
+"buyers": {
+"indirect_pct": 66.3,
+"direct_pct": 2.8,
+"dealer_pct": 30.9
+},
+"source": "US Treasury FiscalData auctions_query",
+"size_usd": 97793387400
+},
+"US|2026-12-31|912797XB8|8W bill": {
+"country": "US",
+"instrument": "Bill",
+"tenor": "8W bill",
+"tenor_years": 0.154,
+"security": "8-Week Bill (reopening)",
+"id": "912797XB8",
+"date": "2026-12-31",
+"currency": "USD",
+"offered": 95000000000.0,
+"allotted": 103226705900.0,
+"tendered": 267853483900.0,
+"retention": null,
+"btc": 2.73,
+"yield_": 4.379,
+"yield_type": "high investment rate",
+"pre_yield": 4.47,
+"pre_yield_series": "FRED DGS3MO",
+"buyers": {
+"indirect_pct": 64.3,
+"direct_pct": 5.7,
+"dealer_pct": 30.0
+},
+"source": "US Treasury FiscalData auctions_query",
+"size_usd": 103226705900
 }
 }
 }
