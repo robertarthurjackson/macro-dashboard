@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-31T19:05:40Z",
+"fetched_at": "2027-01-01T19:12:15Z",
 "records": {
 "US|2026-10-08|912810UW6|30Y": {
 "country": "US",
@@ -55347,7 +55347,7 @@
 "btc": 2.99,
 "yield_": 4.252,
 "yield_type": "high investment rate",
-"pre_yield": 4.34,
+"pre_yield": 4.33,
 "pre_yield_series": "FRED DGS1MO",
 "buyers": {
 "indirect_pct": 66.3,
@@ -55373,7 +55373,7 @@
 "btc": 2.73,
 "yield_": 4.379,
 "yield_type": "high investment rate",
-"pre_yield": 4.47,
+"pre_yield": 4.46,
 "pre_yield_series": "FRED DGS3MO",
 "buyers": {
 "indirect_pct": 64.3,

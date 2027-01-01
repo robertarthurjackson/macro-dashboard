@@ -1,47 +1,47 @@
 {
-"fetched_at": "2026-12-31T19:05:50Z",
+"fetched_at": "2027-01-01T19:12:34Z",
 "growth": {
 "US": {
-"real": 2.3,
-"cpi": 2.8,
-"nominal": 5.1,
-"year": 2027
+"real": 2.1,
+"cpi": 2.1,
+"nominal": 4.2,
+"year": 2028
 },
 "CA": {
 "real": 1.7,
-"cpi": 2.4,
-"nominal": 4.1,
-"year": 2027
+"cpi": 2.0,
+"nominal": 3.7,
+"year": 2028
 },
 "DE": {
 "real": 1.1,
-"cpi": 3.1,
-"nominal": 4.2,
-"year": 2027
+"cpi": 2.0,
+"nominal": 3.1,
+"year": 2028
 },
 "FR": {
-"real": 0.7,
-"cpi": 2.2,
-"nominal": 2.9,
-"year": 2027
+"real": 1.2,
+"cpi": 1.9,
+"nominal": 3.1,
+"year": 2028
 },
 "IT": {
-"real": 0.6,
-"cpi": 2.8,
-"nominal": 3.4,
-"year": 2027
+"real": 0.7,
+"cpi": 2.3,
+"nominal": 3.0,
+"year": 2028
 },
 "JP": {
-"real": 0.7,
-"cpi": 2.6,
-"nominal": 3.3,
-"year": 2027
+"real": 0.6,
+"cpi": 2.0,
+"nominal": 2.6,
+"year": 2028
 },
 "UK": {
-"real": 1.2,
-"cpi": 2.8,
-"nominal": 4.0,
-"year": 2027
+"real": 1.6,
+"cpi": 2.0,
+"nominal": 3.6,
+"year": 2028
 }
 }
 }

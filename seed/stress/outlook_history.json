@@ -1,5 +1,5 @@
 {
-"fetched_at": "2026-12-31T19:05:58Z",
+"fetched_at": "2027-01-01T19:12:43Z",
 "snapshots": {
 "2026-11-29": {
 "regime": "squeeze",
@@ -1836,6 +1836,79 @@
 "policy": [
 "hikes priced",
 "+0.71 pts"
+]
+}
+},
+"2027-01-01": {
+"regime": "quiet_print",
+"flags": {
+"real_10y": "10y TIPS real yield",
+"term_premium_10y": "10y term premium (Kim-Wright)",
+"pd_ust_net": "Primary dealer net UST positions (ex-TIPS)",
+"cftc_lev_net": "CFTC leveraged-fund UST futures net (10y-equiv)",
+"discount_window": "Discount window primary credit",
+"srf_usage": "Standing Repo Facility / Fed repo ops",
+"sponsored_repo": "FICC sponsored repo volume",
+"hf_repo_borrowing": "Hedge fund repo borrowing",
+"sofr_iorb": "SOFR - IORB",
+"ccc_oas": "ICE BofA US CCC OAS",
+"hy_oas": "ICE BofA US HY OAS",
+"ccc_hy_ratio": "CCC OAS / HY index OAS",
+"corra_target": "CORRA - BoC policy rate",
+"tona": "TONA (uncollateralized overnight call rate)",
+"fr_de_10y": "France - Germany 10y spread",
+"broad_dollar": "Broad trade-weighted dollar, 3m % change",
+"estr_dfr": "\u20acSTR - ECB deposit rate",
+"btc_rel_spx": "BTC vs S&P 500, 3m relative return",
+"euribor_estr": "Euribor 3m - \u20acSTR (monthly avg)"
+},
+"verdicts": {
+"supply": "Very heavy",
+"demand": "Absorbing, at a price",
+"cushion": "Thinning"
+},
+"scenarios": {
+"squeeze": [
+3,
+4,
+"developing"
+],
+"orderly_ease": [
+1,
+4,
+"early signs"
+],
+"quiet_print": [
+4,
+4,
+"in place"
+],
+"big_print": [
+1,
+5,
+"early signs"
+]
+},
+"dials": {
+"real_yield": [
+"flat",
+"2.90%"
+],
+"liquidity": [
+"contracting",
+"-3.1% YoY"
+],
+"repo": [
+"tightening",
+"43% of days"
+],
+"fed_bs": [
+"growing",
+"+$58 bn"
+],
+"policy": [
+"hikes priced",
+"+0.69 pts"
 ]
 }
 }
